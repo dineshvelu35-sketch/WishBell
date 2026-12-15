@@ -228,13 +228,17 @@ fun AddEditEventScreen(
                 Switch(checked = state.remindersEnabled, onCheckedChange = viewModel::onRemindersEnabledChange)
             }
             if (state.remindersEnabled) {
+                // Built in this (composable) scope, not inside the LazyRow
+                // content lambda below: LazyListScope's builder body isn't
+                // itself a @Composable context, so stringResource() can only
+                // be called here and passed in as plain data.
+                val offsetOptions = listOf(
+                    0 to stringResource(R.string.offset_on_day),
+                    1 to stringResource(R.string.offset_1_day_before),
+                    3 to stringResource(R.string.offset_3_days_before),
+                    7 to stringResource(R.string.offset_7_days_before)
+                )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val offsetOptions = listOf(
-                        0 to stringResource(R.string.offset_on_day),
-                        1 to stringResource(R.string.offset_1_day_before),
-                        3 to stringResource(R.string.offset_3_days_before),
-                        7 to stringResource(R.string.offset_7_days_before)
-                    )
                     items(offsetOptions, key = { it.first }) { (days, label) ->
                         FilterChip(
                             selected = state.reminderOffsets.contains(days),
