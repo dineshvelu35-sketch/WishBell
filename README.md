@@ -5,37 +5,42 @@ Kotlin + Jetpack Compose Android Studio project.
 
 ## Build status (read this first)
 
-**The source code below is complete, but it has not been compiled, tested,
-or packaged into an APK/AAB in this session.** The sandbox this was built in
-has:
+**This now builds successfully.** The sandbox this project was authored in
+has no Android SDK and no network access to Google's Maven repo or Maven
+Central, so it can't compile Android code directly. Instead, this repo is
+pushed to GitHub at `dineshvelu35-sketch/WishBell` with a GitHub Actions
+workflow (`.github/workflows/android-build.yml`) that builds a debug APK on
+GitHub's own runners (which do have full internet access and a preinstalled
+Android SDK).
 
-- Java 21 and Gradle 8.14.3 installed, but **no Android SDK** (no
-  `platform-tools`, no `build-tools`, no Android platform jars).
-- **No outbound network access** to Google's Maven repo or Maven Central —
-  only a small allowlist of package-manager hosts is reachable, and neither
-  is on it. `pip`/`npm`-style installs work here; Gradle/Android dependency
-  resolution does not.
+That workflow's first two runs genuinely failed — on a broken third-party
+SDK-setup action, then on a handful of real Kotlin compile errors (two
+missing `by`-delegate imports, and a Glance widget `ColorProvider` overload
+that doesn't support day/night `Color` pairs in this version — fixed by
+switching to day/night color *resources* instead). **Run #3 succeeded.**
+You can see the full log and download the built APK here:
 
-I confirmed this isn't a project-file problem: running `gradle tasks
---offline` parses `settings.gradle.kts` and `build.gradle.kts` successfully
-and fails only when it tries to *download* the Android Gradle Plugin —
-i.e. Gradle itself is happy with the project, it just has nowhere to fetch
-AGP, Kotlin, AndroidX, Compose, or Room from.
+**https://github.com/dineshvelu35-sketch/WishBell/actions/runs/49521655302**
 
-**What this means practically:** I cannot hand you a built APK/AAB or
-report real test/emulator results from here, because none of that ran. Every
-source file below was written carefully and reviewed by re-reading it, but
-until a real compiler runs over it, I can't promise there's zero typo or API
-mismatch anywhere — Android Studio's first sync/build will surface anything
-like that immediately and such fixes are normally quick.
+(Look for the `WishBell-debug-apk` artifact at the bottom of that page —
+GitHub Actions artifacts need you to be signed in to GitHub to download, so
+I couldn't pull the binary back into this sandbox to hand it to you
+directly; the Azure Blob Storage host it's served from isn't on this
+session's network allowlist either.) Every future push to `main` re-runs
+this workflow and produces a fresh artifact, so you always have a current
+build without touching Android Studio.
 
-**To actually build it:** open this folder in Android Studio on a machine
-with normal internet access (File → Open → select the `WishBell` folder),
-let Gradle sync — it will download Gradle 8.7, AGP, and all dependencies —
-then use **Build → Build Bundle(s)/APK(s)** or the Run button. If your
-Claude network settings can be opened up to include Google's Maven repo and
-Maven Central (an organization owner can do this under Capabilities), I can
-attempt a real build/test pass directly in a future session.
+To build a **release** (signed, Play Store-ready) bundle instead of a debug
+APK, you'll need your own signing keystore — add it as a workflow step (or
+just use Android Studio locally, see below), since I'm not going to fabricate
+a signing key for you.
+
+**To build it yourself instead** (e.g. for emulator testing or to make
+further changes in Android Studio): open this folder in Android Studio on a
+machine with normal internet access (File → Open → select the `WishBell`
+folder), let Gradle sync — it will download Gradle 8.7, AGP, and all
+dependencies — then use **Build → Build Bundle(s)/APK(s)** or the Run
+button.
 
 ## What's implemented
 
@@ -95,10 +100,10 @@ Everything in the original spec, built as real working code (not stubs):
   (`testImplementation`/`androidTestImplementation` are already in
   `app/build.gradle.kts`).
 - Dependency versions (AGP 8.6.0, Kotlin 1.9.24, Compose BOM 2024.10.01,
-  Room 2.6.1, etc.) are pinned to specific releases I'm confident exist and
-  are mutually compatible; I have no live way to check for newer releases
-  from this sandbox, so Android Studio may suggest upgrades on first sync —
-  safe to accept them.
+  Room 2.6.1, etc.) are confirmed compatible and building successfully as of
+  CI run #3 (linked above). Android Studio may still suggest upgrading some
+  of them on first sync — safe to accept, just re-run the CI workflow (or a
+  local build) afterwards to confirm nothing regressed.
 
 ## Project layout
 
