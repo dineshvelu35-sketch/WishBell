@@ -2,6 +2,7 @@ package com.wishbell.app.ui.common
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -20,10 +21,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,21 +30,49 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.wishbell.app.data.model.EventType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
+private const val TAG = "WishBellPhoto"
+
 /** Decodes a private-storage photo file for display, falling back to null
- * (never throws) if the file is missing, deleted, or corrupted. */
+ * (never throws) if the file is missing, deleted, or corrupted.
+ *
+ * Uses [produceState] rather than mutating a second, separately-remembered
+ * MutableState from inside a `remember(key) {}` calculation block (the
+ * previous implementation): writing state from within `remember`'s
+ * calculation lambda is not a supported pattern and the decode ran
+ * synchronously on the composing (main) thread. produceState re-runs its
+ * coroutine whenever [photoPath] changes, decodes off the main thread via
+ * Dispatchers.IO, and is cancelled/restarted cleanly on every new path -
+ * including when a photo is replaced, so the previous image is never shown
+ * after the key has changed ("stale image" after Replace Photo). */
 @Composable
 fun rememberEventBitmap(photoPath: String?): Bitmap? {
-    var bitmap by remember(photoPath) { mutableStateOf<Bitmap?>(null) }
-    remember(photoPath) {
-        bitmap = if (photoPath.isNullOrBlank()) null else runCatching {
-            val f = File(photoPath)
-            if (f.exists()) BitmapFactory.decodeFile(f.absolutePath) else null
-        }.getOrNull()
-        true
+    val state = produceState<Bitmap?>(initialValue = null, key1 = photoPath) {
+        value = if (photoPath.isNullOrBlank()) {
+            null
+        } else {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val f = File(photoPath)
+                    if (!f.exists()) {
+                        Log.w(TAG, "rememberEventBitmap: file does not exist: $photoPath")
+                        return@runCatching null
+                    }
+                    BitmapFactory.decodeFile(f.absolutePath).also { decoded ->
+                        if (decoded == null) {
+                            Log.e(TAG, "rememberEventBitmap: decodeFile returned null for $photoPath (corrupt or unsupported image)")
+                        }
+                    }
+                }.onFailure { e ->
+                    Log.e(TAG, "rememberEventBitmap: exception decoding $photoPath", e)
+                }.getOrNull()
+            }
+        }
     }
-    return bitmap
+    return state.value
 }
 
 fun iconForEventType(type: EventType): ImageVector = when (type) {

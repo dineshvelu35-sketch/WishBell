@@ -1,6 +1,7 @@
 package com.wishbell.app.ui.addedit
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wishbell.app.data.db.CategoryEntity
@@ -37,8 +38,16 @@ data class AddEditFormState(
     val reminderHour: Int = 9,
     val reminderMinute: Int = 0,
     val nameError: String? = null,
-    val saved: Boolean = false
+    val saved: Boolean = false,
+    // Set when a photo pick fails to import (corrupt/unsupported image,
+    // revoked read access, etc.) so the UI can tell the user instead of
+    // silently doing nothing, which previously looked exactly like "the
+    // selected photo is not displayed". Cleared once shown (see
+    // AddEditEventScreen's LaunchedEffect on this field).
+    val photoError: String? = null
 )
+
+private const val TAG = "WishBellPhoto"
 
 class AddEditEventViewModel(
     private val repository: EventRepository,
@@ -132,19 +141,29 @@ class AddEditEventViewModel(
     }
 
     fun onPhotoPicked(uri: Uri) {
+        Log.d(TAG, "onPhotoPicked: uri=$uri")
         viewModelScope.launch {
-            val newPath = photoManager.importPhoto(uri) ?: return@launch
+            val newPath = photoManager.importPhoto(uri)
+            if (newPath == null) {
+                Log.e(TAG, "onPhotoPicked: import failed for uri=$uri, surfacing error to user")
+                update { it.copy(photoError = "Couldn't use that photo. Please try a different image.") }
+                return@launch
+            }
             val oldPath = _state.value.photoPath
-            update { it.copy(photoPath = newPath) }
+            update { it.copy(photoPath = newPath, photoError = null) }
             if (oldPath != null && oldPath != newPath) photoManager.deletePhoto(oldPath)
+            Log.d(TAG, "onPhotoPicked: state updated, photoPath=$newPath (old=$oldPath)")
         }
     }
 
     fun onRemovePhoto() {
         val oldPath = _state.value.photoPath
-        update { it.copy(photoPath = null) }
+        Log.d(TAG, "onRemovePhoto: removing photoPath=$oldPath")
+        update { it.copy(photoPath = null, photoError = null) }
         photoManager.deletePhoto(oldPath)
     }
+
+    fun onPhotoErrorShown() = update { it.copy(photoError = null) }
 
     fun save() {
         val current = _state.value

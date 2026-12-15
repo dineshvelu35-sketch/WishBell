@@ -36,6 +36,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -84,7 +86,17 @@ fun AddEditEventScreen(
         if (uri != null) viewModel.onPhotoPicked(uri)
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(state.photoError) {
+        val message = state.photoError
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            viewModel.onPhotoErrorShown()
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(if (state.isNew) "Add Event" else "Edit Event") },

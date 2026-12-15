@@ -19,7 +19,14 @@ interface CategoryDao {
     @Query("SELECT COUNT(*) FROM categories")
     suspend fun count(): Int
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // IGNORE (not REPLACE): this is only ever called to seed default
+    // categories. REPLACE only de-duplicates on the primary key, which is
+    // autoGenerate, so two concurrent seed attempts would each insert a full
+    // set of distinct rows with the same (now uniquely-indexed) name; IGNORE
+    // relies on the unique index on `name` to silently skip a name that's
+    // already present, making seeding safe to call more than once or from
+    // more than one place at app startup.
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(categories: List<CategoryEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

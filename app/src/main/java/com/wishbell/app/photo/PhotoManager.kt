@@ -3,12 +3,16 @@ package com.wishbell.app.photo
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
+
+private const val TAG = "WishBellPhoto"
 
 /**
  * Owns every photo WishBell ever touches. Photos are never referenced by
@@ -36,17 +40,26 @@ class PhotoManager(private val context: Context) {
      * private storage. Returns the absolute file path on success, or null if
      * the source could not be read (permission denied, file missing, or a
      * corrupt/unsupported image) — callers should treat null as "keep
-     * whatever photo (or lack of one) the event already had". */
+     * whatever photo (or lack of one) the event already had", and should
+     * surface that failure to the user rather than silently doing nothing
+     * (see AddEditEventViewModel.photoError). */
     suspend fun importPhoto(sourceUri: Uri): String? = withContext(Dispatchers.IO) {
+        Log.d(TAG, "importPhoto: received uri=$sourceUri")
         try {
-            val bitmap = decodeDownsampledBitmap(sourceUri) ?: return@withContext null
+            val bitmap = decodeDownsampledBitmap(sourceUri)
+            if (bitmap == null) {
+                Log.e(TAG, "importPhoto: decode returned null for uri=$sourceUri")
+                return@withContext null
+            }
             val outFile = File(photosDir, "${UUID.randomUUID()}.jpg")
             FileOutputStream(outFile).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
             }
             bitmap.recycle()
+            Log.d(TAG, "importPhoto: saved ${bitmap.width}x${bitmap.height} to ${outFile.absolutePath} (${outFile.length()} bytes)")
             outFile.absolutePath
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e(TAG, "importPhoto: failed for uri=$sourceUri", e)
             null
         }
     }
@@ -55,7 +68,8 @@ class PhotoManager(private val context: Context) {
      * path that no longer exists. */
     fun deletePhoto(path: String?) {
         if (path.isNullOrBlank()) return
-        runCatching { File(path).takeIf { it.exists() }?.delete() }
+        val deleted = runCatching { File(path).takeIf { it.exists() }?.delete() }.getOrNull()
+        Log.d(TAG, "deletePhoto: path=$path deleted=$deleted")
     }
 
     /** Loads a previously imported photo for display. Returns null if the
@@ -68,7 +82,8 @@ class PhotoManager(private val context: Context) {
             val file = File(path)
             if (!file.exists()) return null
             BitmapFactory.decodeFile(file.absolutePath)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e(TAG, "loadBitmap: failed for path=$path", e)
             null
         }
     }
@@ -77,22 +92,41 @@ class PhotoManager(private val context: Context) {
 
     fun photosDirectory(): File = photosDir
 
+    /** Single-pass decode via [ImageDecoder] (available unconditionally
+     * since minSdk 29), downsampled to at most [MAX_DIMENSION_PX] on its
+     * longest side. Replaces an earlier two-pass BitmapFactory
+     * bounds-then-decode approach that opened the source [Uri]'s input
+     * stream twice; ImageDecoder gets both the source's natural size and
+     * the decoded bitmap from a single stream open, which is both simpler
+     * and more robust against a content provider that only tolerates a
+     * single read of a given Uri. */
     private fun decodeDownsampledBitmap(uri: Uri): Bitmap? {
-        val resolver = context.contentResolver
-
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { stream ->
-            BitmapFactory.decodeStream(stream, null, bounds)
-        } ?: return null
-
-        var sampleSize = 1
-        while (bounds.outWidth / sampleSize > MAX_DIMENSION_PX || bounds.outHeight / sampleSize > MAX_DIMENSION_PX) {
-            sampleSize *= 2
-        }
-
-        val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-        return resolver.openInputStream(uri)?.use { stream ->
-            BitmapFactory.decodeStream(stream, null, options)
+        return try {
+            val source = ImageDecoder.createSource(context.contentResolver, uri)
+            ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                val (width, height) = info.size.width to info.size.height
+                var sampleSize = 1
+                while (width / sampleSize > MAX_DIMENSION_PX || height / sampleSize > MAX_DIMENSION_PX) {
+                    sampleSize *= 2
+                }
+                if (sampleSize > 1) {
+                    decoder.setTargetSampleSize(sampleSize)
+                }
+                // Software allocation: callers compress/recycle this bitmap
+                // on a background thread, which needs pixel access that a
+                // hardware bitmap does not reliably allow.
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                decoder.isMutableRequired = false
+            }.also { bitmap ->
+                Log.d(TAG, "decodeDownsampledBitmap: decoded ${bitmap.width}x${bitmap.height} from $uri")
+            }
+        } catch (e: Exception) {
+            // Covers: SecurityException (permission revoked), FileNotFoundException
+            // (uri no longer resolvable, e.g. selection cancelled mid-flight or
+            // picker grant expired), and ImageDecoder.DecodeException (corrupt or
+            // unsupported image data).
+            Log.e(TAG, "decodeDownsampledBitmap: failed for uri=$uri", e)
+            null
         }
     }
 }

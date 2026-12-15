@@ -55,6 +55,10 @@ android {
     // No internet permission is ever requested; app is fully offline (see AndroidManifest.xml).
 }
 
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     // Core / Compose
     implementation("androidx.core:core-ktx:1.15.0")
@@ -74,6 +78,11 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
+    // Needed because CategoryMigrationTest declares its own tiny @Database
+    // (MinimalSchemaDb) inside the androidTest source set to isolate the
+    // migration-SQL test from the real app's full schema - KSP must process
+    // that source set too in order to generate its Room implementation.
+    kspAndroidTest("androidx.room:room-compiler:2.6.1")
 
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.1")
