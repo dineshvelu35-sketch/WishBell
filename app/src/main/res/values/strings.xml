@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WishBell</string>
+    <string name="app_tagline">Never Miss a Special Day</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_events">Events</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_wishes">Wishes</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="widget_label">WishBell Countdown</string>
+
+    <string name="notification_channel_reminders_name">Birthday &amp; event reminders</string>
+    <string name="notification_channel_reminders_desc">Alerts for upcoming birthdays, anniversaries, and custom events</string>
+
+    <string name="action_view_birthday">View Birthday</string>
+    <string name="action_send_wish">Send Wish</string>
+    <string name="notification_title_generic">WishBell reminder</string>
+
+    <string name="test_notification_title">Test notification</string>
+    <string name="test_notification_body">If you can see this, WishBell reminders are working correctly.</string>
+
+    <string name="occasion_birthday">Birthday</string>
+    <string name="occasion_anniversary">Anniversary</string>
+    <string name="occasion_custom">special day</string>
+
+    <string name="notification_today_title">🎂 Today is %1$s\'s %2$s!</string>
+    <string name="notification_today_body">Make %1$s\'s day memorable.</string>
+    <string name="notification_upcoming_title">%1$s\'s %2$s is coming up</string>
+    <string name="notification_upcoming_body">%1$d day(s) left until %2$s\'s special day.</string>
+
+    <string name="category_family">Family</string>
+    <string name="category_friends">Friends</string>
+    <string name="category_work">Work</string>
+    <string name="category_other">Other</string>
+</resources>

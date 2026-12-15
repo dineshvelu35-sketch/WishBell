@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="light_background">#FAFAFA</color>
+    <color name="light_surface">#FFFFFF</color>
+    <color name="light_on_surface">#171717</color>
+    <color name="light_accent">#507F88</color>
+    <color name="light_border">#E5E7EB</color>
+
+    <color name="dark_background">#000000</color>
+    <color name="dark_surface">#17171C</color>
+    <color name="dark_on_surface">#F5F5F5</color>
+    <color name="dark_accent">#22B8D6</color>
+    <color name="dark_border">#2C2C32</color>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Base app theme: Compose draws almost everything, so this mainly
+         sets the window background and status/navigation bar so there's no
+         flash of the wrong color before Compose takes over. -->
+    <style name="Theme.WishBell" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/light_background</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/light_background</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">@color/light_background</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+    <style name="Theme.WishBell.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/light_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_notification_bell</item>
+        <item name="postSplashScreenTheme">@style/Theme.WishBell</item>
+    </style>
+</resources>

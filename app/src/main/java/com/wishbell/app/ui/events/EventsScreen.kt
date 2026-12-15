@@ -1,0 +1,131 @@
+package com.wishbell.app.ui.events
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.wishbell.app.ui.common.ConfirmDialog
+import com.wishbell.app.ui.common.EmptyState
+import com.wishbell.app.ui.common.EventCard
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EventsScreen(
+    viewModel: EventsViewModel,
+    onEventClick: (Long) -> Unit,
+    onEditEvent: (Long) -> Unit,
+    onAddEvent: () -> Unit
+) {
+    val state by viewModel.uiState.collectAsState()
+    var pendingDeleteId by remember { mutableStateOf<Long?>(null) }
+
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddEvent) { Icon(Icons.Filled.Add, contentDescription = "Add event") }
+        }
+    ) { padding ->
+        androidx.compose.foundation.layout.Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = viewModel::onQueryChange,
+                placeholder = { Text("Search events") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(16.dp)
+            )
+
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    FilterChip(
+                        selected = state.selectedCategoryId == null,
+                        onClick = { viewModel.onCategorySelected(null) },
+                        label = { Text("All") }
+                    )
+                }
+                items(state.categories, key = { it.id }) { category ->
+                    FilterChip(
+                        selected = state.selectedCategoryId == category.id,
+                        onClick = {
+                            viewModel.onCategorySelected(if (state.selectedCategoryId == category.id) null else category.id)
+                        },
+                        label = { Text(category.name) }
+                    )
+                }
+            }
+
+            if (state.events.isEmpty() && !state.isLoading) {
+                EmptyState(
+                    message = if (state.query.isBlank()) "No events match this filter." else "No events found for \"${state.query}\".",
+                    modifier = Modifier.fillMaxSize().padding(32.dp)
+                )
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(state.events, key = { it.id }) { event ->
+                        androidx.compose.foundation.layout.Row(
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            EventCard(
+                                event = event,
+                                onClick = { onEventClick(event.id) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(onClick = { onEditEvent(event.id) }) {
+                                Icon(Icons.Filled.Edit, contentDescription = "Edit ${event.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            IconButton(onClick = { pendingDeleteId = event.id }) {
+                                Icon(Icons.Filled.Delete, contentDescription = "Delete ${event.name}", tint = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    pendingDeleteId?.let { id ->
+        val name = state.events.find { it.id == id }?.name ?: "this event"
+        ConfirmDialog(
+            title = "Delete $name?",
+            message = "This removes the event, its photo, and any scheduled reminders. This can't be undone.",
+            confirmLabel = "Delete",
+            onConfirm = {
+                viewModel.deleteEvent(id)
+                pendingDeleteId = null
+            },
+            onDismiss = { pendingDeleteId = null }
+        )
+    }
+}

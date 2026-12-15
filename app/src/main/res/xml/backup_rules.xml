@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   WishBell is offline-only; Android Auto Backup is allowed since nothing ever
+   leaves the device except through Auto Backup's own encrypted channel, which
+   the user controls from Settings > System > Backup.
+-->
+<full-backup-content>
+    <include domain="database" path="." />
+    <include domain="file" path="photos/" />
+    <include domain="sharedpref" path="." />
+</full-backup-content>

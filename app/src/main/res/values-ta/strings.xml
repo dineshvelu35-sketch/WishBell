@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">விஷ்பெல்</string>
+    <string name="app_tagline">சிறப்பு நாளை தவறவிடாதீர்கள்</string>
+
+    <string name="nav_home">முகப்பு</string>
+    <string name="nav_events">நிகழ்வுகள்</string>
+    <string name="nav_calendar">நாட்காட்டி</string>
+    <string name="nav_wishes">வாழ்த்துக்கள்</string>
+    <string name="nav_settings">அமைப்புகள்</string>
+
+    <string name="widget_label">விஷ்பெல் கவுண்ட்டவுன்</string>
+
+    <string name="notification_channel_reminders_name">பிறந்தநாள் &amp; நிகழ்வு நினைவூட்டல்கள்</string>
+    <string name="notification_channel_reminders_desc">வரவிருக்கும் பிறந்தநாட்கள், திருமண நாட்கள் மற்றும் தனிப்பயன் நிகழ்வுகளுக்கான எச்சரிக்கைகள்</string>
+
+    <string name="action_view_birthday">பிறந்தநாளைக் காண்க</string>
+    <string name="action_send_wish">வாழ்த்து அனுப்பு</string>
+    <string name="notification_title_generic">விஷ்பெல் நினைவூட்டல்</string>
+
+    <string name="test_notification_title">சோதனை அறிவிப்பு</string>
+    <string name="test_notification_body">இதை நீங்கள் பார்க்க முடிந்தால், விஷ்பெல் நினைவூட்டல்கள் சரியாக வேலை செய்கின்றன.</string>
+
+    <string name="occasion_birthday">பிறந்தநாள்</string>
+    <string name="occasion_anniversary">திருமண நாள்</string>
+    <string name="occasion_custom">சிறப்பு நாள்</string>
+
+    <string name="notification_today_title">🎂 இன்று %1$s-ன் %2$s!</string>
+    <string name="notification_today_body">%1$s-ன் நாளை மறக்கமுடியாததாக்குங்கள்.</string>
+    <string name="notification_upcoming_title">%1$s-ன் %2$s நெருங்குகிறது</string>
+    <string name="notification_upcoming_body">%2$s-ன் சிறப்பு நாளுக்கு %1$d நாள்(கள்) மீதமுள்ளன.</string>
+
+    <string name="category_family">குடும்பம்</string>
+    <string name="category_friends">நண்பர்கள்</string>
+    <string name="category_work">பணி</string>
+    <string name="category_other">மற்றவை</string>
+</resources>
