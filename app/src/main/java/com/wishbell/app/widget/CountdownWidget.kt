@@ -47,12 +47,12 @@ class CountdownWidget : GlanceAppWidget() {
             .minByOrNull { it.second }
 
         provideContent {
-            WidgetContent(next)
+            WidgetContent(context, next)
         }
     }
 
     @Composable
-    private fun WidgetContent(next: Pair<com.wishbell.app.data.db.EventEntity, Int>?) {
+    private fun WidgetContent(context: Context, next: Pair<com.wishbell.app.data.db.EventEntity, Int>?) {
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
@@ -64,7 +64,7 @@ class CountdownWidget : GlanceAppWidget() {
         ) {
             if (next == null) {
                 Text(
-                    text = "No upcoming events",
+                    text = context.getString(R.string.widget_no_events),
                     style = TextStyle(fontSize = 13.sp, color = ColorProvider(R.color.widget_on_background))
                 )
             } else {
@@ -85,7 +85,7 @@ class CountdownWidget : GlanceAppWidget() {
                     )
                 )
                 Text(
-                    text = if (days == 0) "Today!" else "$days day${if (days == 1) "" else "s"} to go",
+                    text = if (days == 0) context.getString(R.string.widget_today) else context.resources.getQuantityString(R.plurals.widget_days_to_go, days, days),
                     style = TextStyle(fontSize = 13.sp, color = ColorProvider(R.color.widget_accent))
                 )
             }

@@ -28,7 +28,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wishbell.app.R
 import com.wishbell.app.data.model.EventType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -120,13 +122,21 @@ fun EventAvatar(
     }
 }
 
+/**
+ * Shared "Today" / "Tomorrow" / "In N days" phrasing used by the countdown
+ * badge shown on every event card, and reused for its accessibility
+ * description so both stay in sync and both localize correctly.
+ */
+@Composable
+fun countdownLabel(daysLeft: Int): String = when {
+    daysLeft <= 0 -> stringResource(R.string.countdown_today)
+    daysLeft == 1 -> stringResource(R.string.countdown_tomorrow)
+    else -> stringResource(R.string.countdown_in_days, daysLeft)
+}
+
 @Composable
 fun CountdownBadge(daysLeft: Int, modifier: Modifier = Modifier) {
-    val label = when {
-        daysLeft <= 0 -> "Today"
-        daysLeft == 1 -> "Tomorrow"
-        else -> "In $daysLeft days"
-    }
+    val label = countdownLabel(daysLeft)
     val color = if (daysLeft <= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         color = if (daysLeft <= 0) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant,
@@ -155,7 +165,7 @@ fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
     )
 }
 

@@ -2,8 +2,10 @@ package com.wishbell.app.ui.addedit
 
 import android.net.Uri
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wishbell.app.R
 import com.wishbell.app.data.db.CategoryEntity
 import com.wishbell.app.data.db.EventEntity
 import com.wishbell.app.data.model.EventType
@@ -37,14 +39,17 @@ data class AddEditFormState(
     val reminderOffsets: Set<Int> = setOf(0),
     val reminderHour: Int = 9,
     val reminderMinute: Int = 0,
-    val nameError: String? = null,
+    // String-resource IDs rather than resolved text: ViewModel code isn't a
+    // @Composable context, so these are resolved with stringResource()/
+    // context.getString() at the UI layer, where the current locale is known.
+    @StringRes val nameError: Int? = null,
     val saved: Boolean = false,
     // Set when a photo pick fails to import (corrupt/unsupported image,
     // revoked read access, etc.) so the UI can tell the user instead of
     // silently doing nothing, which previously looked exactly like "the
     // selected photo is not displayed". Cleared once shown (see
     // AddEditEventScreen's LaunchedEffect on this field).
-    val photoError: String? = null
+    @StringRes val photoError: Int? = null
 )
 
 private const val TAG = "WishBellPhoto"
@@ -146,7 +151,7 @@ class AddEditEventViewModel(
             val newPath = photoManager.importPhoto(uri)
             if (newPath == null) {
                 Log.e(TAG, "onPhotoPicked: import failed for uri=$uri, surfacing error to user")
-                update { it.copy(photoError = "Couldn't use that photo. Please try a different image.") }
+                update { it.copy(photoError = R.string.photo_import_error) }
                 return@launch
             }
             val oldPath = _state.value.photoPath
@@ -168,7 +173,7 @@ class AddEditEventViewModel(
     fun save() {
         val current = _state.value
         if (current.name.isBlank()) {
-            update { it.copy(nameError = "Please enter a name") }
+            update { it.copy(nameError = R.string.addedit_name_required_error) }
             return
         }
         viewModelScope.launch {

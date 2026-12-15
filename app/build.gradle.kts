@@ -63,6 +63,13 @@ dependencies {
     // Core / Compose
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.core:core-splashscreen:1.0.1")
+    // AppCompatDelegate.setApplicationLocales() - the supported per-app
+    // language API. Works without AppCompatActivity: on API 33+ it defers to
+    // the platform LocaleManager; below that it manages a clean, state-
+    // preserving Activity recreate itself. Replaces a hand-rolled
+    // attachBaseContext()+recreate() override that never actually applied a
+    // language change to the already-running app.
+    implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.activity:activity-compose:1.9.3")

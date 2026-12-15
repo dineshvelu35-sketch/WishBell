@@ -21,7 +21,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wishbell.app.R
 import com.wishbell.app.ui.common.EmptyState
 import com.wishbell.app.ui.common.EventCard
 
@@ -36,7 +38,7 @@ fun HomeScreen(
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(onClick = onAddEvent) {
-                Icon(Icons.Filled.Add, contentDescription = "Add event")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_add_event))
             }
         }
     ) { padding ->
@@ -44,7 +46,7 @@ fun HomeScreen(
             when {
                 state.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 state.totalEventCount == 0 -> EmptyState(
-                    message = "No events yet. Tap + to add your first birthday or anniversary.",
+                    message = stringResource(R.string.home_empty),
                     modifier = Modifier.fillMaxSize().padding(32.dp)
                 )
                 else -> LazyColumn(
@@ -53,7 +55,7 @@ fun HomeScreen(
                 ) {
                     item {
                         Text(
-                            "Never Miss a Special Day",
+                            stringResource(R.string.app_tagline),
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onBackground
                         )
@@ -61,7 +63,7 @@ fun HomeScreen(
                     if (state.todayEvents.isNotEmpty()) {
                         item {
                             Text(
-                                "Today",
+                                stringResource(R.string.home_section_today),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(top = 8.dp)
@@ -73,7 +75,7 @@ fun HomeScreen(
                     }
                     item {
                         Text(
-                            "Upcoming",
+                            stringResource(R.string.home_section_upcoming),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.padding(top = 8.dp)

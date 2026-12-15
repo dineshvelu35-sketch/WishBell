@@ -34,4 +34,142 @@
     <string name="category_friends">நண்பர்கள்</string>
     <string name="category_work">பணி</string>
     <string name="category_other">மற்றவை</string>
+
+    <!-- Common -->
+    <string name="common_cancel">ரத்துசெய்</string>
+    <string name="common_ok">சரி</string>
+    <string name="common_close">மூடு</string>
+    <string name="common_add">சேர்</string>
+    <string name="common_delete">நீக்கு</string>
+    <string name="common_name">பெயர்</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_add_event">நிகழ்வைச் சேர்</string>
+    <string name="cd_save">சேமி</string>
+    <string name="cd_favourite">விருப்பம்</string>
+    <string name="cd_edit">திருத்து</string>
+    <string name="cd_back">பின்</string>
+    <string name="cd_copy">நகலெடு</string>
+    <string name="cd_share">பகிர்</string>
+    <string name="cd_previous_month">முந்தைய மாதம்</string>
+    <string name="cd_next_month">அடுத்த மாதம்</string>
+    <string name="cd_edit_event">%1$s-ஐத் திருத்து</string>
+    <string name="cd_delete_event">%1$s-ஐ நீக்கு</string>
+
+    <!-- Event card (Home / Events / Calendar) -->
+    <string name="countdown_today">இன்று</string>
+    <string name="countdown_tomorrow">நாளை</string>
+    <string name="countdown_in_days">%1$d நாட்களில்</string>
+    <string name="cd_open_event">%1$s-ஐத் திற</string>
+    <string name="cd_event_card">%1$s, %2$s</string>
+    <string name="event_card_turning_suffix"> • %1$d ஆகிறது</string>
+    <string name="cd_favourite_add">விருப்பப்பட்டியலில் சேர்</string>
+    <string name="cd_favourite_remove">விருப்பப்பட்டியலிலிருந்து நீக்கு</string>
+
+    <!-- Home -->
+    <string name="home_empty">இன்னும் நிகழ்வுகள் இல்லை. உங்கள் முதல் பிறந்தநாள் அல்லது திருமண நாளைச் சேர்க்க + ஐத் தட்டவும்.</string>
+    <string name="home_section_today">இன்று</string>
+    <string name="home_section_upcoming">வரவிருப்பவை</string>
+
+    <!-- Events -->
+    <string name="events_search_placeholder">நிகழ்வுகளைத் தேடு</string>
+    <string name="events_filter_all">அனைத்தும்</string>
+    <string name="events_empty_no_filter">இந்த வடிகட்டலுக்குப் பொருந்தும் நிகழ்வுகள் இல்லை.</string>
+    <string name="events_empty_search">\"%1$s\" க்கு நிகழ்வுகள் எதுவும் கிடைக்கவில்லை.</string>
+    <string name="events_fallback_name">இந்த நிகழ்வு</string>
+    <string name="event_delete_title">%1$s-ஐ நீக்கவா?</string>
+    <string name="event_delete_message">இது நிகழ்வு, அதன் புகைப்படம் மற்றும் திட்டமிடப்பட்ட நினைவூட்டல்களை நீக்கும். இதை செயல்தவிர்க்க முடியாது.</string>
+
+    <!-- Calendar -->
+    <string name="calendar_empty_day">இந்த நாளில் நிகழ்வுகள் இல்லை.</string>
+
+    <!-- Add / Edit -->
+    <string name="addedit_title_add">நிகழ்வைச் சேர்</string>
+    <string name="addedit_title_edit">நிகழ்வைத் திருத்து</string>
+    <string name="addedit_add_photo">புகைப்படம் சேர்</string>
+    <string name="addedit_replace_photo">புகைப்படத்தை மாற்று</string>
+    <string name="addedit_remove_photo">புகைப்படத்தை நீக்கு</string>
+    <string name="addedit_name_label">பெயர்</string>
+    <string name="addedit_name_required_error">தயவுசெய்து ஒரு பெயரை உள்ளிடவும்</string>
+    <string name="photo_import_error">அந்தப் புகைப்படத்தைப் பயன்படுத்த முடியவில்லை. வேறு படத்தை முயற்சிக்கவும்.</string>
+    <string name="addedit_type_label">வகை</string>
+    <string name="addedit_date_label">தேதி</string>
+    <string name="addedit_remember_year">ஆண்டை நினைவில் கொள் (வயது/ஆண்டு எண்ணிக்கையைக் காட்டும்)</string>
+    <string name="addedit_repeats_label">மீண்டும் நிகழும்</string>
+    <string name="addedit_category_label">வகைப்பாடு</string>
+    <string name="addedit_new_category_chip">+ புதியது</string>
+    <string name="addedit_reminders_label">நினைவூட்டல்கள்</string>
+    <string name="addedit_reminder_time">நினைவூட்டல் நேரம்: %1$s</string>
+    <string name="addedit_notes_label">குறிப்புகள்</string>
+    <string name="addedit_gift_ideas_label">பரிசு யோசனைகள்</string>
+    <string name="addedit_new_category_title">புதிய வகைப்பாடு</string>
+    <string name="addedit_delete_event_title">இந்த நிகழ்வை நீக்கவா?</string>
+
+    <string name="offset_on_day">அன்றே</string>
+    <string name="offset_1_day_before">1 நாளுக்கு முன்</string>
+    <string name="offset_3_days_before">3 நாட்களுக்கு முன்</string>
+    <string name="offset_7_days_before">7 நாட்களுக்கு முன்</string>
+
+    <string name="event_type_birthday">பிறந்தநாள்</string>
+    <string name="event_type_anniversary">திருமண நாள்</string>
+    <string name="event_type_custom">தனிப்பயன்</string>
+    <string name="recurrence_once">ஒருமுறை</string>
+    <string name="recurrence_monthly">மாதந்தோறும்</string>
+    <string name="recurrence_yearly">ஆண்டுதோறும்</string>
+    <string name="theme_light">வெளிச்சம்</string>
+    <string name="theme_dark">இருள்</string>
+    <string name="theme_system">சாதனத்தின்படி</string>
+
+    <!-- Celebration / Wishes -->
+    <string name="celebration_not_found">இந்த நிகழ்வு இனி இல்லை.</string>
+    <string name="celebration_today_banner">இன்று தான் அந்த நாள்!</string>
+    <string name="celebration_tagline">அழகான நினைவை உருவாக்குங்கள்.</string>
+    <string name="wishes_sheet_title">ஒரு வாழ்த்தைத் தேர்வுசெய்யவும்</string>
+    <string name="wishes_title">வாழ்த்து அனுப்பு</string>
+    <string name="wishes_empty">முதலில் ஒரு நிகழ்வைச் சேர்க்கவும், பின்னர் இங்கு வந்து வாழ்த்து அனுப்பலாம்.</string>
+    <plurals name="celebration_days_left">
+        <item quantity="one">இன்னும் %1$d நாளில்</item>
+        <item quantity="other">இன்னும் %1$d நாட்களில்</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings_title">அமைப்புகள்</string>
+    <string name="settings_section_appearance">தோற்றம்</string>
+    <string name="settings_theme_label">தீம்</string>
+    <string name="settings_language_label">மொழி</string>
+    <string name="settings_language_english_name">English</string>
+    <string name="settings_language_tamil_name">தமிழ்</string>
+    <string name="settings_section_reminders">நினைவூட்டல்கள் &amp; அறிவிப்புகள்</string>
+    <string name="settings_exact_alarms_warning">விஷ்பெல்-க்கு சரியான நேர அலாரங்கள் அனுமதிக்கப்படவில்லை, எனவே நினைவூட்டல்கள் சற்று தாமதமாக வரலாம். சாதன அமைப்புகளில் சரிசெய்ய தட்டவும்.</string>
+    <string name="settings_default_reminder_time">இயல்புநிலை நினைவூட்டல் நேரம்</string>
+    <string name="settings_show_photos_in_notifications">அறிவிப்புகளில் புகைப்படங்களைக் காட்டு</string>
+    <string name="settings_show_photos_lock_screen">பூட்டுத் திரையில் புகைப்படங்களைக் காட்டு</string>
+    <string name="settings_show_photo_widget">முகப்புத் திரை விட்ஜெட்டில் புகைப்படத்தைக் காட்டு</string>
+    <string name="settings_test_notification_button">சோதனை அறிவிப்பை அனுப்பு</string>
+    <string name="settings_section_categories">வகைப்பாடுகள்</string>
+    <string name="settings_remove_category">நீக்கு</string>
+    <string name="settings_section_backup">காப்புப்பிரதி &amp; மீட்பு</string>
+    <string name="settings_last_backup">கடைசி காப்புப்பிரதி: %1$s</string>
+    <string name="settings_no_backup_yet">இதுவரை காப்புப்பிரதி இல்லை.</string>
+    <string name="settings_backup_now">இப்போது காப்புப்பிரதி எடு</string>
+    <string name="settings_restore">மீட்டமை</string>
+    <string name="settings_backup_note">அனைத்தும் இந்தச் சாதனத்திலேயே இருக்கும் — காப்புப்பிரதிகள் நீங்கள் சேமிக்க விரும்பும் இடத்தில் சேமிக்கப்படும் ஒரு கோப்பு.</string>
+    <string name="settings_section_about">பற்றி</string>
+    <string name="settings_privacy_policy">தனியுரிமைக் கொள்கை</string>
+    <string name="settings_version_note">விஷ்பெல் v1.0.0 — முழுமையாக ஆஃப்லைனில், விளம்பரங்கள் இல்லை, கணக்கு தேவையில்லை.</string>
+    <string name="settings_privacy_policy_title">தனியுரிமைக் கொள்கை</string>
+    <string name="settings_privacy_policy_body">நீங்கள் உள்ளிடும் அனைத்தும் — பெயர்கள், தேதிகள், குறிப்புகள், புகைப்படங்கள் மற்றும் காப்புப்பிரதிகள் — இந்தச் சாதனத்தில் மட்டுமே சேமிக்கப்படும். இந்த ஆப்ஸுக்கு இணைய அனுமதி இல்லை, நெட்வொர்க் கோரிக்கைகள் எதுவும் செய்யாது, விளம்பரங்கள் காட்டாது, எந்த பகுப்பாய்வு அல்லது கண்காணிப்பும் இல்லை. நீங்கள் சேர்க்கும் புகைப்படங்கள் சுருக்கப்பட்டு ஆப்ஸின் தனிப்பட்ட சேமிப்பகத்தில் சேமிக்கப்படும், எங்கும் பதிவேற்றப்படாது. காப்புப்பிரதி என்பது நீங்களே உருவாக்கி மீட்டெடுக்கும் ஒரு .zip கோப்பு; விஷ்பெல் அதை தானாக எங்கும் அனுப்பாது. ஆப்ஸை நீக்கினால், நீங்கள் காப்புப்பிரதி சேமிக்காத வரை அதன் தரவு அனைத்தும் நீக்கப்படும்.</string>
+    <string name="settings_backup_saved">காப்புப்பிரதி சேமிக்கப்பட்டது.</string>
+    <string name="settings_backup_failed">காப்புப்பிரதி தோல்வியடைந்தது: %1$s</string>
+    <string name="settings_backup_unknown_error">தெரியாத பிழை</string>
+    <string name="settings_restore_success">காப்புப்பிரதி மீட்டமைக்கப்பட்டது.</string>
+    <string name="settings_restore_failed">மீட்டமைப்பு தோல்வியடைந்தது: %1$s</string>
+
+    <!-- Widget -->
+    <string name="widget_no_events">வரவிருக்கும் நிகழ்வுகள் இல்லை</string>
+    <string name="widget_today">இன்று!</string>
+    <plurals name="widget_days_to_go">
+        <item quantity="one">%1$d நாள் மீதம்</item>
+        <item quantity="other">%1$d நாட்கள் மீதம்</item>
+    </plurals>
 </resources>

@@ -41,10 +41,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wishbell.app.R
 import com.wishbell.app.data.model.AppLanguage
 import com.wishbell.app.data.model.ThemeMode
 import com.wishbell.app.notifications.NotificationHelper
+import com.wishbell.app.ui.common.displayName
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,7 +64,15 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
         if (uri != null) {
             viewModel.createBackup(uri) { success, error ->
                 coroutineScope.launch {
-                    snackbarHostState.showSnackbar(if (success) "Backup saved." else "Backup failed: ${error ?: "unknown error"}")
+                    // Not a @Composable context, so resolve via the captured
+                    // Context (LocalContext.current above) rather than
+                    // stringResource().
+                    val message = if (success) {
+                        context.getString(R.string.settings_backup_saved)
+                    } else {
+                        context.getString(R.string.settings_backup_failed, error ?: context.getString(R.string.settings_backup_unknown_error))
+                    }
+                    snackbarHostState.showSnackbar(message)
                 }
             }
         }
@@ -70,7 +81,12 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
         if (uri != null) {
             viewModel.restoreBackup(uri) { success, error ->
                 coroutineScope.launch {
-                    snackbarHostState.showSnackbar(if (success) "Backup restored." else "Restore failed: ${error ?: "unknown error"}")
+                    val message = if (success) {
+                        context.getString(R.string.settings_restore_success)
+                    } else {
+                        context.getString(R.string.settings_restore_failed, error ?: context.getString(R.string.settings_backup_unknown_error))
+                    }
+                    snackbarHostState.showSnackbar(message)
                 }
             }
         }
@@ -82,67 +98,36 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item { Text("Settings", style = MaterialTheme.typography.headlineMedium) }
+            item { Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium) }
 
             item {
-                SettingsSection(title = "Appearance") {
-                    Text("Theme", style = MaterialTheme.typography.labelLarge)
+                SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
+                    Text(stringResource(R.string.settings_theme_label), style = MaterialTheme.typography.labelLarge)
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         ThemeMode.entries.forEachIndexed { index, mode ->
                             SegmentedButton(
                                 selected = state.themeMode == mode,
                                 onClick = { viewModel.setThemeMode(mode) },
                                 shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size)
-                            ) { Text(mode.name.lowercase().replaceFirstChar { it.uppercase() }) }
+                            ) { Text(mode.displayName()) }
                         }
                     }
                     androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 4.dp))
-                    Text("Language", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.settings_language_label), style = MaterialTheme.typography.labelLarge)
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         AppLanguage.entries.forEachIndexed { index, lang ->
                             SegmentedButton(
                                 selected = state.language == lang,
                                 onClick = { viewModel.setLanguage(lang) },
                                 shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index, AppLanguage.entries.size)
-                            ) { Text(if (lang == AppLanguage.ENGLISH) "English" else "தமிழ்") }
-                        }
-                    }
-                }
-            }
-
-            item {
-                SettingsSection(title = "Reminders & Notifications") {
-                    if (!state.exactAlarmsAllowed) {
-                        Text(
-                            "Exact alarms aren't allowed for WishBell, so reminders may arrive a little late. Tap to fix in system settings.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(bottom = 4.dp)
-                        )
-                    }
-                    SettingsRow("Default reminder time", "%02d:%02d".format(state.defaultReminderHour, state.defaultReminderMinute)) {
-                        showTimePicker = true
-                    }
-                    SettingsSwitchRow("Show photos in notifications", state.showPhotosInNotifications, viewModel::setShowPhotosInNotifications)
-                    SettingsSwitchRow("Show photos on lock screen", state.showPhotosOnLockScreen, viewModel::setShowPhotosOnLockScreen)
-                    SettingsSwitchRow("Show photo on home-screen widget", state.widgetShowPhoto, viewModel::setWidgetShowPhoto)
-                    OutlinedButton(
-                        onClick = { NotificationHelper.showTestNotification(context) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                    ) { Text("Send a test notification") }
-                }
-            }
-
-            item {
-                SettingsSection(title = "Categories") {
-                    state.categories.forEach { category ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(category.name, style = MaterialTheme.typography.bodyMedium)
-                            if (!category.isBuiltIn) {
-                                TextButton(onClick = { viewModel.deleteCategory(category) }) { Text("Remove") }
+                            ) {
+                                Text(
+                                    // Each language's own name is shown in its
+                                    // native script regardless of the current
+                                    // UI language, so the picker stays legible
+                                    // to someone switching away from it.
+                                    if (lang == AppLanguage.ENGLISH) stringResource(R.string.settings_language_english_name) else stringResource(R.string.settings_language_tamil_name)
+                                )
                             }
                         }
                     }
@@ -150,18 +135,57 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             }
 
             item {
-                SettingsSection(title = "Backup & Restore") {
+                SettingsSection(title = stringResource(R.string.settings_section_reminders)) {
+                    if (!state.exactAlarmsAllowed) {
+                        Text(
+                            stringResource(R.string.settings_exact_alarms_warning),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(bottom = 4.dp)
+                        )
+                    }
+                    SettingsRow(stringResource(R.string.settings_default_reminder_time), "%02d:%02d".format(state.defaultReminderHour, state.defaultReminderMinute)) {
+                        showTimePicker = true
+                    }
+                    SettingsSwitchRow(stringResource(R.string.settings_show_photos_in_notifications), state.showPhotosInNotifications, viewModel::setShowPhotosInNotifications)
+                    SettingsSwitchRow(stringResource(R.string.settings_show_photos_lock_screen), state.showPhotosOnLockScreen, viewModel::setShowPhotosOnLockScreen)
+                    SettingsSwitchRow(stringResource(R.string.settings_show_photo_widget), state.widgetShowPhoto, viewModel::setWidgetShowPhoto)
+                    OutlinedButton(
+                        onClick = { NotificationHelper.showTestNotification(context) },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    ) { Text(stringResource(R.string.settings_test_notification_button)) }
+                }
+            }
+
+            item {
+                SettingsSection(title = stringResource(R.string.settings_section_categories)) {
+                    state.categories.forEach { category ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(category.name, style = MaterialTheme.typography.bodyMedium)
+                            if (!category.isBuiltIn) {
+                                TextButton(onClick = { viewModel.deleteCategory(category) }) { Text(stringResource(R.string.settings_remove_category)) }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                SettingsSection(title = stringResource(R.string.settings_section_backup)) {
                     Text(
-                        state.lastBackupTimestamp?.let { "Last backup: $it" } ?: "No backup yet.",
+                        state.lastBackupTimestamp?.let { stringResource(R.string.settings_last_backup, it) } ?: stringResource(R.string.settings_no_backup_yet),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
-                        Button(onClick = { createBackupLauncher.launch("wishbell_backup.zip") }) { Text("Back up now") }
-                        OutlinedButton(onClick = { restoreBackupLauncher.launch(arrayOf("application/zip")) }) { Text("Restore") }
+                        Button(onClick = { createBackupLauncher.launch("wishbell_backup.zip") }) { Text(stringResource(R.string.settings_backup_now)) }
+                        OutlinedButton(onClick = { restoreBackupLauncher.launch(arrayOf("application/zip")) }) { Text(stringResource(R.string.settings_restore)) }
                     }
                     Text(
-                        "Everything stays on this device — backups are a single file you choose where to save.",
+                        stringResource(R.string.settings_backup_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp)
@@ -170,10 +194,10 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             }
 
             item {
-                SettingsSection(title = "About") {
-                    TextButton(onClick = { showPrivacyPolicy = true }) { Text("Privacy policy") }
+                SettingsSection(title = stringResource(R.string.settings_section_about)) {
+                    TextButton(onClick = { showPrivacyPolicy = true }) { Text(stringResource(R.string.settings_privacy_policy)) }
                     Text(
-                        "WishBell v1.0.0 — fully offline, no ads, no account required.",
+                        stringResource(R.string.settings_version_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -190,9 +214,9 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 TextButton(onClick = {
                     viewModel.setDefaultReminderTime(timeState.hour, timeState.minute)
                     showTimePicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.common_ok)) }
             },
-            dismissButton = { TextButton(onClick = { showTimePicker = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.common_cancel)) } },
             text = { TimePicker(state = timeState) }
         )
     }
@@ -200,15 +224,11 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
     if (showPrivacyPolicy) {
         AlertDialog(
             onDismissRequest = { showPrivacyPolicy = false },
-            confirmButton = { TextButton(onClick = { showPrivacyPolicy = false }) { Text("Close") } },
-            title = { Text("Privacy Policy") },
+            confirmButton = { TextButton(onClick = { showPrivacyPolicy = false }) { Text(stringResource(R.string.common_close)) } },
+            title = { Text(stringResource(R.string.settings_privacy_policy_title)) },
             text = {
                 Text(
-                    "WishBell stores everything you enter — names, dates, notes, photos, and backups — only on this device. " +
-                        "The app has no internet permission, makes no network requests, shows no ads, and contains no analytics or tracking. " +
-                        "Photos you add are compressed and saved to the app's private storage, never uploaded anywhere. " +
-                        "A backup is a single .zip file you create and restore yourself; WishBell never sends it anywhere on its own. " +
-                        "Uninstalling the app removes all of its data unless you've saved a backup file yourself.",
+                    stringResource(R.string.settings_privacy_policy_body),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

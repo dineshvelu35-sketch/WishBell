@@ -29,7 +29,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wishbell.app.R
 import com.wishbell.app.ui.common.ConfirmDialog
 import com.wishbell.app.ui.common.EmptyState
 import com.wishbell.app.ui.common.EventCard
@@ -47,14 +49,14 @@ fun EventsScreen(
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddEvent) { Icon(Icons.Filled.Add, contentDescription = "Add event") }
+            FloatingActionButton(onClick = onAddEvent) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_add_event)) }
         }
     ) { padding ->
         androidx.compose.foundation.layout.Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             OutlinedTextField(
                 value = state.query,
                 onValueChange = viewModel::onQueryChange,
-                placeholder = { Text("Search events") },
+                placeholder = { Text(stringResource(R.string.events_search_placeholder)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(16.dp)
@@ -68,7 +70,7 @@ fun EventsScreen(
                     FilterChip(
                         selected = state.selectedCategoryId == null,
                         onClick = { viewModel.onCategorySelected(null) },
-                        label = { Text("All") }
+                        label = { Text(stringResource(R.string.events_filter_all)) }
                     )
                 }
                 items(state.categories, key = { it.id }) { category ->
@@ -84,7 +86,7 @@ fun EventsScreen(
 
             if (state.events.isEmpty() && !state.isLoading) {
                 EmptyState(
-                    message = if (state.query.isBlank()) "No events match this filter." else "No events found for \"${state.query}\".",
+                    message = if (state.query.isBlank()) stringResource(R.string.events_empty_no_filter) else stringResource(R.string.events_empty_search, state.query),
                     modifier = Modifier.fillMaxSize().padding(32.dp)
                 )
             } else {
@@ -103,10 +105,10 @@ fun EventsScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             IconButton(onClick = { onEditEvent(event.id) }) {
-                                Icon(Icons.Filled.Edit, contentDescription = "Edit ${event.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.cd_edit_event, event.name), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             IconButton(onClick = { pendingDeleteId = event.id }) {
-                                Icon(Icons.Filled.Delete, contentDescription = "Delete ${event.name}", tint = MaterialTheme.colorScheme.error)
+                                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.cd_delete_event, event.name), tint = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
@@ -116,11 +118,11 @@ fun EventsScreen(
     }
 
     pendingDeleteId?.let { id ->
-        val name = state.events.find { it.id == id }?.name ?: "this event"
+        val name = state.events.find { it.id == id }?.name ?: stringResource(R.string.events_fallback_name)
         ConfirmDialog(
-            title = "Delete $name?",
-            message = "This removes the event, its photo, and any scheduled reminders. This can't be undone.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.event_delete_title, name),
+            message = stringResource(R.string.event_delete_message),
+            confirmLabel = stringResource(R.string.common_delete),
             onConfirm = {
                 viewModel.deleteEvent(id)
                 pendingDeleteId = null

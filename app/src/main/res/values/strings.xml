@@ -34,4 +34,142 @@
     <string name="category_friends">Friends</string>
     <string name="category_work">Work</string>
     <string name="category_other">Other</string>
+
+    <!-- Common -->
+    <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
+    <string name="common_close">Close</string>
+    <string name="common_add">Add</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_name">Name</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_add_event">Add event</string>
+    <string name="cd_save">Save</string>
+    <string name="cd_favourite">Favourite</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_copy">Copy</string>
+    <string name="cd_share">Share</string>
+    <string name="cd_previous_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+    <string name="cd_edit_event">Edit %1$s</string>
+    <string name="cd_delete_event">Delete %1$s</string>
+
+    <!-- Event card (Home / Events / Calendar) -->
+    <string name="countdown_today">Today</string>
+    <string name="countdown_tomorrow">Tomorrow</string>
+    <string name="countdown_in_days">In %1$d days</string>
+    <string name="cd_open_event">Open %1$s</string>
+    <string name="cd_event_card">%1$s, %2$s</string>
+    <string name="event_card_turning_suffix"> • Turning %1$d</string>
+    <string name="cd_favourite_add">Add to favourites</string>
+    <string name="cd_favourite_remove">Remove from favourites</string>
+
+    <!-- Home -->
+    <string name="home_empty">No events yet. Tap + to add your first birthday or anniversary.</string>
+    <string name="home_section_today">Today</string>
+    <string name="home_section_upcoming">Upcoming</string>
+
+    <!-- Events -->
+    <string name="events_search_placeholder">Search events</string>
+    <string name="events_filter_all">All</string>
+    <string name="events_empty_no_filter">No events match this filter.</string>
+    <string name="events_empty_search">No events found for \"%1$s\".</string>
+    <string name="events_fallback_name">this event</string>
+    <string name="event_delete_title">Delete %1$s?</string>
+    <string name="event_delete_message">This removes the event, its photo, and any scheduled reminders. This can\'t be undone.</string>
+
+    <!-- Calendar -->
+    <string name="calendar_empty_day">No events on this day.</string>
+
+    <!-- Add / Edit -->
+    <string name="addedit_title_add">Add Event</string>
+    <string name="addedit_title_edit">Edit Event</string>
+    <string name="addedit_add_photo">Add photo</string>
+    <string name="addedit_replace_photo">Replace photo</string>
+    <string name="addedit_remove_photo">Remove photo</string>
+    <string name="addedit_name_label">Name</string>
+    <string name="addedit_name_required_error">Please enter a name</string>
+    <string name="photo_import_error">Couldn\'t use that photo. Please try a different image.</string>
+    <string name="addedit_type_label">Type</string>
+    <string name="addedit_date_label">Date</string>
+    <string name="addedit_remember_year">Remember the year (shows age/anniversary count)</string>
+    <string name="addedit_repeats_label">Repeats</string>
+    <string name="addedit_category_label">Category</string>
+    <string name="addedit_new_category_chip">+ New</string>
+    <string name="addedit_reminders_label">Reminders</string>
+    <string name="addedit_reminder_time">Reminder time: %1$s</string>
+    <string name="addedit_notes_label">Notes</string>
+    <string name="addedit_gift_ideas_label">Gift ideas</string>
+    <string name="addedit_new_category_title">New category</string>
+    <string name="addedit_delete_event_title">Delete this event?</string>
+
+    <string name="offset_on_day">On the day</string>
+    <string name="offset_1_day_before">1 day before</string>
+    <string name="offset_3_days_before">3 days before</string>
+    <string name="offset_7_days_before">7 days before</string>
+
+    <string name="event_type_birthday">Birthday</string>
+    <string name="event_type_anniversary">Anniversary</string>
+    <string name="event_type_custom">Custom</string>
+    <string name="recurrence_once">Once</string>
+    <string name="recurrence_monthly">Monthly</string>
+    <string name="recurrence_yearly">Yearly</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System</string>
+
+    <!-- Celebration / Wishes -->
+    <string name="celebration_not_found">This event no longer exists.</string>
+    <string name="celebration_today_banner">TODAY IS THE DAY!</string>
+    <string name="celebration_tagline">Make a beautiful memory.</string>
+    <string name="wishes_sheet_title">Choose a wish</string>
+    <string name="wishes_title">Send a Wish</string>
+    <string name="wishes_empty">Add an event first, then come back here to send a wish.</string>
+    <plurals name="celebration_days_left">
+        <item quantity="one">IN %1$d DAY</item>
+        <item quantity="other">IN %1$d DAYS</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_language_label">Language</string>
+    <string name="settings_language_english_name">English</string>
+    <string name="settings_language_tamil_name">தமிழ்</string>
+    <string name="settings_section_reminders">Reminders &amp; Notifications</string>
+    <string name="settings_exact_alarms_warning">Exact alarms aren\'t allowed for WishBell, so reminders may arrive a little late. Tap to fix in system settings.</string>
+    <string name="settings_default_reminder_time">Default reminder time</string>
+    <string name="settings_show_photos_in_notifications">Show photos in notifications</string>
+    <string name="settings_show_photos_lock_screen">Show photos on lock screen</string>
+    <string name="settings_show_photo_widget">Show photo on home-screen widget</string>
+    <string name="settings_test_notification_button">Send a test notification</string>
+    <string name="settings_section_categories">Categories</string>
+    <string name="settings_remove_category">Remove</string>
+    <string name="settings_section_backup">Backup &amp; Restore</string>
+    <string name="settings_last_backup">Last backup: %1$s</string>
+    <string name="settings_no_backup_yet">No backup yet.</string>
+    <string name="settings_backup_now">Back up now</string>
+    <string name="settings_restore">Restore</string>
+    <string name="settings_backup_note">Everything stays on this device — backups are a single file you choose where to save.</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_version_note">WishBell v1.0.0 — fully offline, no ads, no account required.</string>
+    <string name="settings_privacy_policy_title">Privacy Policy</string>
+    <string name="settings_privacy_policy_body">WishBell stores everything you enter — names, dates, notes, photos, and backups — only on this device. The app has no internet permission, makes no network requests, shows no ads, and contains no analytics or tracking. Photos you add are compressed and saved to the app\'s private storage, never uploaded anywhere. A backup is a single .zip file you create and restore yourself; WishBell never sends it anywhere on its own. Uninstalling the app removes all of its data unless you\'ve saved a backup file yourself.</string>
+    <string name="settings_backup_saved">Backup saved.</string>
+    <string name="settings_backup_failed">Backup failed: %1$s</string>
+    <string name="settings_backup_unknown_error">unknown error</string>
+    <string name="settings_restore_success">Backup restored.</string>
+    <string name="settings_restore_failed">Restore failed: %1$s</string>
+
+    <!-- Widget -->
+    <string name="widget_no_events">No upcoming events</string>
+    <string name="widget_today">Today!</string>
+    <plurals name="widget_days_to_go">
+        <item quantity="one">%1$d day to go</item>
+        <item quantity="other">%1$d days to go</item>
+    </plurals>
 </resources>

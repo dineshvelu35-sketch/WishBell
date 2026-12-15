@@ -41,9 +41,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.LaunchedEffect
+import com.wishbell.app.R
 import com.wishbell.app.ui.common.iconForEventType
 import com.wishbell.app.ui.common.rememberEventBitmap
 
@@ -66,7 +69,7 @@ fun CelebrationScreen(
         if (state.isLoading || state.notFound || state.event == null) {
             Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
                 Text(
-                    if (state.notFound) "This event no longer exists." else "",
+                    if (state.notFound) stringResource(R.string.celebration_not_found) else "",
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
@@ -117,10 +120,10 @@ fun CelebrationScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back), tint = Color.White)
                     }
                     IconButton(onClick = { onEdit(event.id) }) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = Color.White)
+                        Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.cd_edit), tint = Color.White)
                     }
                 }
 
@@ -133,7 +136,7 @@ fun CelebrationScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = if (event.isToday) "TODAY IS THE DAY!" else "IN ${event.daysLeft} DAY${if (event.daysLeft == 1) "" else "S"}",
+                        text = if (event.isToday) stringResource(R.string.celebration_today_banner) else pluralStringResource(R.plurals.celebration_days_left, event.daysLeft, event.daysLeft),
                         style = MaterialTheme.typography.labelLarge,
                         // Fixed light accent rather than the theme's primary:
                         // this scrim is always dark regardless of light/dark
@@ -147,7 +150,7 @@ fun CelebrationScreen(
                         color = Color.White
                     )
                     Text(
-                        text = "Make a beautiful memory.",
+                        text = stringResource(R.string.celebration_tagline),
                         style = MaterialTheme.typography.bodyLarge,
                         color = Color.White.copy(alpha = 0.85f)
                     )
@@ -156,7 +159,7 @@ fun CelebrationScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                     ) {
-                        Text("Send Wish")
+                        Text(stringResource(R.string.action_send_wish))
                     }
                 }
             }
@@ -166,7 +169,7 @@ fun CelebrationScreen(
     if (showWishSheet && state.event != null) {
         ModalBottomSheet(onDismissRequest = { showWishSheet = false }) {
             Text(
-                "Choose a wish",
+                stringResource(R.string.wishes_sheet_title),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
@@ -184,16 +187,16 @@ fun CelebrationScreen(
                                 horizontalArrangement = Arrangement.End
                             ) {
                                 IconButton(onClick = { clipboard.setText(AnnotatedString(wish)) }) {
-                                    Icon(Icons.Filled.ContentCopy, contentDescription = "Copy")
+                                    Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.cd_copy))
                                 }
                                 IconButton(onClick = {
                                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                         type = "text/plain"
                                         putExtra(Intent.EXTRA_TEXT, wish)
                                     }
-                                    context.startActivity(Intent.createChooser(sendIntent, "Send wish via"))
+                                    context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.action_send_wish)))
                                 }) {
-                                    Icon(Icons.Filled.Share, contentDescription = "Share")
+                                    Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.cd_share))
                                 }
                             }
                         }

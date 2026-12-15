@@ -1,7 +1,6 @@
 package com.wishbell.app
 
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -18,13 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.wishbell.app.data.model.AppLanguage
 import com.wishbell.app.ui.common.WishBellViewModelFactory
 import com.wishbell.app.ui.nav.WishBellNavHost
 import com.wishbell.app.ui.theme.WishBellTheme
-import com.wishbell.app.util.LocaleHelper
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
 
@@ -33,15 +28,13 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_NAVIGATE_FOCUS_WISH = "extra_navigate_focus_wish"
     }
 
-    override fun attachBaseContext(newBase: Context) {
-        // One small synchronous read of the saved language so the very
-        // first frame already renders in the right locale (no flash of the
-        // wrong language before an async preference load completes).
-        val language = runBlocking {
-            com.wishbell.app.data.prefs.UserPreferences(newBase).language.first()
-        }
-        super.attachBaseContext(LocaleHelper.wrap(newBase, language))
-    }
+    // Per-app language is applied via AppCompatDelegate.setApplicationLocales
+    // in WishBellApp.onCreate() (so it's already correct before any Activity
+    // is created - no attachBaseContext override needed) and again from
+    // SettingsViewModel.setLanguage() when the user changes it live.
+    // AppCompatDelegate itself recreates affected Activities with saved
+    // instance state intact, so Compose Navigation's back stack survives a
+    // language switch instead of resetting to Home.
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()

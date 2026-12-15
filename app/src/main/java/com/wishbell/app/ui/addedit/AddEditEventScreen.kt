@@ -53,11 +53,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wishbell.app.R
 import com.wishbell.app.data.model.EventType
 import com.wishbell.app.data.model.Recurrence
 import com.wishbell.app.ui.common.ConfirmDialog
 import com.wishbell.app.ui.common.EventAvatar
+import com.wishbell.app.ui.common.displayName
 import com.wishbell.app.ui.common.iconForEventType
 import com.wishbell.app.ui.common.parseHexColor
 import java.time.LocalDate
@@ -86,11 +90,12 @@ fun AddEditEventScreen(
         if (uri != null) viewModel.onPhotoPicked(uri)
     }
 
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(state.photoError) {
-        val message = state.photoError
-        if (message != null) {
-            snackbarHostState.showSnackbar(message)
+        val messageRes = state.photoError
+        if (messageRes != null) {
+            snackbarHostState.showSnackbar(context.getString(messageRes))
             viewModel.onPhotoErrorShown()
         }
     }
@@ -99,25 +104,25 @@ fun AddEditEventScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(if (state.isNew) "Add Event" else "Edit Event") },
+                title = { Text(if (state.isNew) stringResource(R.string.addedit_title_add) else stringResource(R.string.addedit_title_edit)) },
                 navigationIcon = {
-                    IconButton(onClick = onCancel) { Icon(Icons.Filled.ArrowBack, contentDescription = "Cancel") }
+                    IconButton(onClick = onCancel) { Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.common_cancel)) }
                 },
                 actions = {
                     IconButton(onClick = viewModel::onToggleFavourite) {
                         Icon(
                             if (state.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                            contentDescription = "Favourite",
+                            contentDescription = stringResource(R.string.cd_favourite),
                             tint = if (state.isFavourite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     if (!state.isNew) {
                         IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.common_delete), tint = MaterialTheme.colorScheme.error)
                         }
                     }
                     IconButton(onClick = viewModel::save) {
-                        Icon(Icons.Filled.Check, contentDescription = "Save")
+                        Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.cd_save))
                     }
                 }
             )
@@ -146,10 +151,10 @@ fun AddEditEventScreen(
                         photoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }) {
                         Icon(Icons.Filled.AddAPhoto, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(if (state.photoPath == null) "  Add photo" else "  Replace photo")
+                        Text("  " + stringResource(if (state.photoPath == null) R.string.addedit_add_photo else R.string.addedit_replace_photo))
                     }
                     if (state.photoPath != null) {
-                        TextButton(onClick = viewModel::onRemovePhoto) { Text("Remove photo") }
+                        TextButton(onClick = viewModel::onRemovePhoto) { Text(stringResource(R.string.addedit_remove_photo)) }
                     }
                 }
             }
@@ -157,13 +162,13 @@ fun AddEditEventScreen(
             OutlinedTextField(
                 value = state.name,
                 onValueChange = viewModel::onNameChange,
-                label = { Text("Name") },
+                label = { Text(stringResource(R.string.addedit_name_label)) },
                 isError = state.nameError != null,
-                supportingText = { state.nameError?.let { Text(it) } },
+                supportingText = { state.nameError?.let { Text(stringResource(it)) } },
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Text("Type", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.addedit_type_label), style = MaterialTheme.typography.labelLarge)
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 EventType.entries.forEachIndexed { index, type ->
                     SegmentedButton(
@@ -171,12 +176,12 @@ fun AddEditEventScreen(
                         onClick = { viewModel.onTypeChange(type) },
                         shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index, EventType.entries.size)
                     ) {
-                        Text(type.name.lowercase().replaceFirstChar { it.uppercase() })
+                        Text(type.displayName())
                     }
                 }
             }
 
-            Text("Date", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.addedit_date_label), style = MaterialTheme.typography.labelLarge)
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TextButton(onClick = { showDatePicker = true }) {
                     Text(state.date.format(DateTimeFormatter.ofPattern("MMMM d, yyyy")))
@@ -184,10 +189,10 @@ fun AddEditEventScreen(
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Checkbox(checked = state.rememberYear, onCheckedChange = viewModel::onRememberYearChange)
-                Text("Remember the year (shows age/anniversary count)", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.addedit_remember_year), style = MaterialTheme.typography.bodySmall)
             }
 
-            Text("Repeats", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.addedit_repeats_label), style = MaterialTheme.typography.labelLarge)
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 Recurrence.entries.forEachIndexed { index, recurrence ->
                     SegmentedButton(
@@ -195,12 +200,12 @@ fun AddEditEventScreen(
                         onClick = { viewModel.onRecurrenceChange(recurrence) },
                         shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index, Recurrence.entries.size)
                     ) {
-                        Text(recurrence.name.lowercase().replaceFirstChar { it.uppercase() })
+                        Text(recurrence.displayName())
                     }
                 }
             }
 
-            Text("Category", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.addedit_category_label), style = MaterialTheme.typography.labelLarge)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(state.categories, key = { it.id }) { category ->
                     FilterChip(
@@ -210,7 +215,7 @@ fun AddEditEventScreen(
                     )
                 }
                 item {
-                    FilterChip(selected = false, onClick = { showAddCategory = true }, label = { Text("+ New") })
+                    FilterChip(selected = false, onClick = { showAddCategory = true }, label = { Text(stringResource(R.string.addedit_new_category_chip)) })
                 }
             }
 
@@ -219,12 +224,17 @@ fun AddEditEventScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
-                Text("Reminders", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.addedit_reminders_label), style = MaterialTheme.typography.labelLarge)
                 Switch(checked = state.remindersEnabled, onCheckedChange = viewModel::onRemindersEnabledChange)
             }
             if (state.remindersEnabled) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val offsetOptions = listOf(0 to "On the day", 1 to "1 day before", 3 to "3 days before", 7 to "7 days before")
+                    val offsetOptions = listOf(
+                        0 to stringResource(R.string.offset_on_day),
+                        1 to stringResource(R.string.offset_1_day_before),
+                        3 to stringResource(R.string.offset_3_days_before),
+                        7 to stringResource(R.string.offset_7_days_before)
+                    )
                     items(offsetOptions, key = { it.first }) { (days, label) ->
                         FilterChip(
                             selected = state.reminderOffsets.contains(days),
@@ -234,21 +244,21 @@ fun AddEditEventScreen(
                     }
                 }
                 TextButton(onClick = { showTimePicker = true }) {
-                    Text("Reminder time: " + "%02d:%02d".format(state.reminderHour, state.reminderMinute))
+                    Text(stringResource(R.string.addedit_reminder_time, "%02d:%02d".format(state.reminderHour, state.reminderMinute)))
                 }
             }
 
             OutlinedTextField(
                 value = state.notes,
                 onValueChange = viewModel::onNotesChange,
-                label = { Text("Notes") },
+                label = { Text(stringResource(R.string.addedit_notes_label)) },
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = state.giftIdeas,
                 onValueChange = viewModel::onGiftIdeasChange,
-                label = { Text("Gift ideas") },
+                label = { Text(stringResource(R.string.addedit_gift_ideas_label)) },
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -267,9 +277,9 @@ fun AddEditEventScreen(
                         viewModel.onDateChange(picked)
                     }
                     showDatePicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.common_ok)) }
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.common_cancel)) } }
         ) {
             DatePicker(state = datePickerState)
         }
@@ -283,9 +293,9 @@ fun AddEditEventScreen(
                 TextButton(onClick = {
                     viewModel.onReminderTimeChange(timeState.hour, timeState.minute)
                     showTimePicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.common_ok)) }
             },
-            dismissButton = { TextButton(onClick = { showTimePicker = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.common_cancel)) } },
             text = { TimePicker(state = timeState) }
         )
     }
@@ -302,9 +312,9 @@ fun AddEditEventScreen(
 
     if (showDeleteConfirm) {
         ConfirmDialog(
-            title = "Delete this event?",
-            message = "This removes the event, its photo, and any scheduled reminders. This can't be undone.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.addedit_delete_event_title),
+            message = stringResource(R.string.event_delete_message),
+            confirmLabel = stringResource(R.string.common_delete),
             onConfirm = {
                 showDeleteConfirm = false
                 viewModel.deleteCurrentEvent(onDone)
@@ -322,10 +332,10 @@ private fun AddCategoryDialog(onConfirm: (String, String) -> Unit, onDismiss: ()
 
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New category") },
+        title = { Text(stringResource(R.string.addedit_new_category_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") })
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.common_name)) })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     colorOptions.forEach { hex ->
                         Row {
@@ -347,8 +357,8 @@ private fun AddCategoryDialog(onConfirm: (String, String) -> Unit, onDismiss: ()
             }
         },
         confirmButton = {
-            TextButton(onClick = { if (name.isNotBlank()) onConfirm(name.trim(), selectedColor) }) { Text("Add") }
+            TextButton(onClick = { if (name.isNotBlank()) onConfirm(name.trim(), selectedColor) }) { Text(stringResource(R.string.common_add)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
     )
 }

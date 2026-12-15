@@ -31,13 +31,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wishbell.app.R
 import com.wishbell.app.ui.common.EmptyState
 import com.wishbell.app.ui.common.EventCard
+import java.time.DayOfWeek
 import java.time.format.TextStyle
-import java.util.Locale
 
 @Composable
 fun CalendarScreen(
@@ -46,10 +50,15 @@ fun CalendarScreen(
     onAddEvent: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
+    // Derived from the live Compose configuration (not Locale.getDefault())
+    // so month/weekday names update immediately and correctly when the
+    // in-app language changes, regardless of how the per-app locale API
+    // tracks the JVM-wide default elsewhere.
+    val locale = LocalConfiguration.current.locales[0]
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddEvent) { Icon(Icons.Filled.Add, contentDescription = "Add event") }
+            FloatingActionButton(onClick = onAddEvent) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_add_event)) }
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -59,19 +68,26 @@ fun CalendarScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = viewModel::goToPreviousMonth) {
-                    Icon(Icons.Filled.ChevronLeft, contentDescription = "Previous month")
+                    Icon(Icons.Filled.ChevronLeft, contentDescription = stringResource(R.string.cd_previous_month))
                 }
                 Text(
-                    "${state.month.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${state.month.year}",
+                    "${state.month.month.getDisplayName(TextStyle.FULL, locale)} ${state.month.year}",
                     style = MaterialTheme.typography.titleLarge
                 )
                 IconButton(onClick = viewModel::goToNextMonth) {
-                    Icon(Icons.Filled.ChevronRight, contentDescription = "Next month")
+                    Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.cd_next_month))
                 }
             }
 
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                listOf("S", "M", "T", "W", "T", "F", "S").forEach { label ->
+                // Sunday-first narrow weekday initials, correctly localized
+                // (previously hardcoded English S/M/T/W/T/F/S regardless of
+                // app language).
+                val weekdays = remember(locale) {
+                    val sunday = DayOfWeek.SUNDAY
+                    (0..6).map { offset -> sunday.plus(offset.toLong()).getDisplayName(TextStyle.NARROW, locale) }
+                }
+                weekdays.forEach { label ->
                     Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -129,7 +145,7 @@ fun CalendarScreen(
 
             if (state.selectedDayEvents.isEmpty()) {
                 EmptyState(
-                    message = "No events on this day.",
+                    message = stringResource(R.string.calendar_empty_day),
                     modifier = Modifier.fillMaxSize().padding(32.dp)
                 )
             } else {

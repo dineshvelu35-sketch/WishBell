@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import com.wishbell.app.data.model.ThemeMode
 
 private val WishBellLightColors = lightColorScheme(
@@ -57,9 +58,15 @@ fun WishBellTheme(
     }
     val colorScheme = if (useDarkTheme) WishBellDarkColors else WishBellLightColors
 
+    // Tamil needs extra line-height to avoid clipping tall vowel signs
+    // (see Type.kt) - reacts live to a language switch since
+    // LocalConfiguration updates immediately when the per-app locale changes.
+    val isTamil = LocalConfiguration.current.locales[0].language == "ta"
+    val typography = if (isTamil) WishBellTypographyTamil else WishBellTypography
+
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = WishBellTypography,
+        typography = typography,
         shapes = WishBellShapes,
         content = content
     )

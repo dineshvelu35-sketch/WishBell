@@ -68,5 +68,29 @@ class EventRepository(
         if (categoryDao.count() == 0) categoryDao.insertAll(seed())
     }
 
+    /**
+     * Built-in category names are plain text in Room, resolved once at
+     * seed time (see [com.wishbell.app.data.db.DefaultCategories.seed]) so a
+     * fresh install shows them in the device's language from the start.
+     * That means switching the in-app language afterwards does not, by
+     * itself, retranslate rows already written to the database. This
+     * renames the built-in categories in place (matched by [CategoryEntity.iconKey],
+     * which is stable and never shown in the UI) to the newly selected
+     * language, keyed by name so existing events' categoryId foreign keys
+     * are untouched. User-created categories are left exactly as typed.
+     */
+    suspend fun relocalizeBuiltInCategories(localizedNameByIconKey: Map<String, String>) {
+        categoryDao.getAllOnce()
+            .filter { it.isBuiltIn }
+            .forEach { category ->
+                val newName = localizedNameByIconKey[category.iconKey]
+                // renameCategory (a plain UPDATE) on purpose, not upsert():
+                // see the note on CategoryDao.renameCategory.
+                if (newName != null && newName != category.name) {
+                    categoryDao.renameCategory(category.id, newName)
+                }
+            }
+    }
+
     suspend fun clearAllEvents() = eventDao.clearAll()
 }

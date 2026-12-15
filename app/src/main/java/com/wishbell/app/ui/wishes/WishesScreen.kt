@@ -13,7 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wishbell.app.R
 import com.wishbell.app.ui.common.EmptyState
 import com.wishbell.app.ui.common.EventCard
 
@@ -27,7 +29,7 @@ fun WishesScreen(
     Scaffold { padding ->
         if (state.events.isEmpty() && !state.isLoading) {
             EmptyState(
-                message = "Add an event first, then come back here to send a wish.",
+                message = stringResource(R.string.wishes_empty),
                 modifier = Modifier.fillMaxSize().padding(padding).padding(32.dp)
             )
         } else {
@@ -38,7 +40,7 @@ fun WishesScreen(
             ) {
                 item {
                     Text(
-                        "Send a Wish",
+                        stringResource(R.string.wishes_title),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )

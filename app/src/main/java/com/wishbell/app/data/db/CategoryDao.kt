@@ -37,4 +37,13 @@ interface CategoryDao {
 
     @Query("SELECT * FROM categories WHERE id = :id")
     suspend fun getById(id: Long): CategoryEntity?
+
+    // A plain UPDATE, deliberately not upsert()/REPLACE: events.categoryId
+    // has an ON DELETE SET NULL foreign key against categories.id, and
+    // INSERT OR REPLACE performs a delete-then-insert of the conflicting
+    // row, which would fire that action and null out every event's
+    // category before the "replacement" row with the same id lands back in.
+    // UPDATE never deletes the row, so no such cascade can fire.
+    @Query("UPDATE categories SET name = :name WHERE id = :id")
+    suspend fun renameCategory(id: Long, name: String)
 }
