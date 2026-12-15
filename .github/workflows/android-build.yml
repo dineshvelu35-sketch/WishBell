@@ -18,8 +18,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # GitHub's ubuntu-latest runners already ship a recent Android SDK
+      # (ANDROID_HOME is preset) with common platforms/build-tools and
+      # licenses pre-accepted, so no separate SDK-install action is needed
+      # — and the third-party setup-android actions currently fail anyway
+      # (they request the long-removed legacy "tools" package).
+      - name: Show preinstalled Android SDK info
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls "$ANDROID_HOME/platforms" || true
+          ls "$ANDROID_HOME/build-tools" || true
+
+      - name: Accept any outstanding SDK licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
 
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
