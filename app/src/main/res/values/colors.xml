@@ -11,4 +11,14 @@
     <color name="dark_on_surface">#F5F5F5</color>
     <color name="dark_accent">#22B8D6</color>
     <color name="dark_border">#2C2C32</color>
+
+    <!-- Day/night widget colors: this file's values are "day"; the
+         values-night copy overrides them for "night". Glance's
+         ColorProvider(resId) picks the right one automatically via the
+         system's own night-mode resource qualifier — it has no day/night
+         Color-pair overload in this version, unlike Compose's own
+         ColorProvider helpers. -->
+    <color name="widget_background">#FAFAFA</color>
+    <color name="widget_on_background">#171717</color>
+    <color name="widget_accent">#507F88</color>
 </resources>

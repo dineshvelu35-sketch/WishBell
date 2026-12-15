@@ -2,7 +2,6 @@ package com.wishbell.app.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -57,7 +56,7 @@ class CountdownWidget : GlanceAppWidget() {
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
-                .background(ColorProvider(Color(0xFFFAFAFA), Color(0xFF17171C)))
+                .background(ColorProvider(R.color.widget_background))
                 .padding(12.dp)
                 .clickable(actionStartActivity<MainActivity>()),
             verticalAlignment = Alignment.Vertical.CenterVertically,
@@ -66,7 +65,7 @@ class CountdownWidget : GlanceAppWidget() {
             if (next == null) {
                 Text(
                     text = "No upcoming events",
-                    style = TextStyle(fontSize = 13.sp, color = ColorProvider(Color(0xFF171717), Color(0xFFF5F5F5)))
+                    style = TextStyle(fontSize = 13.sp, color = ColorProvider(R.color.widget_on_background))
                 )
             } else {
                 val (event, days) = next
@@ -82,12 +81,12 @@ class CountdownWidget : GlanceAppWidget() {
                     style = TextStyle(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = ColorProvider(Color(0xFF171717), Color(0xFFF5F5F5))
+                        color = ColorProvider(R.color.widget_on_background)
                     )
                 )
                 Text(
                     text = if (days == 0) "Today!" else "$days day${if (days == 1) "" else "s"} to go",
-                    style = TextStyle(fontSize = 13.sp, color = ColorProvider(Color(0xFF507F88), Color(0xFF22B8D6)))
+                    style = TextStyle(fontSize = 13.sp, color = ColorProvider(R.color.widget_accent))
                 )
             }
         }
