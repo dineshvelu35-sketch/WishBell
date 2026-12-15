@@ -101,6 +101,7 @@ fun AddEditEventScreen(
     }
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -165,6 +166,13 @@ fun AddEditEventScreen(
                 label = { Text(stringResource(R.string.addedit_name_label)) },
                 isError = state.nameError != null,
                 supportingText = { state.nameError?.let { Text(stringResource(it)) } },
+                // Outlined fields have no fill by default, so with the
+                // Scaffold now transparent (for the celebration background)
+                // this keeps form inputs themselves solid and readable.
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                ),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -257,6 +265,10 @@ fun AddEditEventScreen(
                 onValueChange = viewModel::onNotesChange,
                 label = { Text(stringResource(R.string.addedit_notes_label)) },
                 minLines = 2,
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                ),
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
@@ -264,6 +276,10 @@ fun AddEditEventScreen(
                 onValueChange = viewModel::onGiftIdeasChange,
                 label = { Text(stringResource(R.string.addedit_gift_ideas_label)) },
                 minLines = 2,
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                ),
                 modifier = Modifier.fillMaxWidth()
             )
         }

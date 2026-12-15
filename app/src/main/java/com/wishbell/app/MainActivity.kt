@@ -28,13 +28,11 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_NAVIGATE_FOCUS_WISH = "extra_navigate_focus_wish"
     }
 
-    // Per-app language is applied via AppCompatDelegate.setApplicationLocales
-    // in WishBellApp.onCreate() (so it's already correct before any Activity
-    // is created - no attachBaseContext override needed) and again from
-    // SettingsViewModel.setLanguage() when the user changes it live.
-    // AppCompatDelegate itself recreates affected Activities with saved
-    // instance state intact, so Compose Navigation's back stack survives a
-    // language switch instead of resetting to Home.
+    // WishBell is English-only. The app locale is forced to English via
+    // AppCompatDelegate.setApplicationLocales in WishBellApp.onCreate()
+    // (so it's already correct before any Activity is created, resetting
+    // any Tamil locale an install may have had under an older version of
+    // the app) - no attachBaseContext override needed.
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()

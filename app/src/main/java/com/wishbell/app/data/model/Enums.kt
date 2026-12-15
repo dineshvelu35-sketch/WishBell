@@ -29,9 +29,3 @@ enum class ThemeMode {
     DARK,
     SYSTEM
 }
-
-/** Supported in-app languages (English, Tamil). */
-enum class AppLanguage(val tag: String) {
-    ENGLISH("en"),
-    TAMIL("ta")
-}

@@ -26,7 +26,7 @@ fun WishesScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
 
-    Scaffold { padding ->
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent) { padding ->
         if (state.events.isEmpty() && !state.isLoading) {
             EmptyState(
                 message = stringResource(R.string.wishes_empty),

@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.wishbell.app.data.model.AppLanguage
 import com.wishbell.app.data.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -25,7 +24,6 @@ class UserPreferences(private val context: Context) {
 
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
-        val LANGUAGE = stringPreferencesKey("language")
         val DEFAULT_REMINDER_HOUR = intPreferencesKey("default_reminder_hour")
         val DEFAULT_REMINDER_MINUTE = intPreferencesKey("default_reminder_minute")
         val SHOW_PHOTOS_IN_NOTIFICATIONS = booleanPreferencesKey("show_photos_in_notifications")
@@ -41,14 +39,6 @@ class UserPreferences(private val context: Context) {
 
     suspend fun setThemeMode(mode: ThemeMode) {
         context.dataStore.edit { it[Keys.THEME_MODE] = mode.name }
-    }
-
-    val language: Flow<AppLanguage> = context.dataStore.data.map { prefs ->
-        prefs[Keys.LANGUAGE]?.let { tag -> AppLanguage.entries.find { it.tag == tag } } ?: AppLanguage.ENGLISH
-    }
-
-    suspend fun setLanguage(language: AppLanguage) {
-        context.dataStore.edit { it[Keys.LANGUAGE] = language.tag }
     }
 
     val defaultReminderTime: Flow<Pair<Int, Int>> = context.dataStore.data.map { prefs ->

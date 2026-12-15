@@ -57,6 +57,7 @@ fun CalendarScreen(
     val locale = LocalConfiguration.current.locales[0]
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         floatingActionButton = {
             FloatingActionButton(onClick = onAddEvent) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_add_event)) }
         }

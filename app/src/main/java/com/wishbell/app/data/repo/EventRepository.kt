@@ -69,23 +69,26 @@ class EventRepository(
     }
 
     /**
-     * Built-in category names are plain text in Room, resolved once at
-     * seed time (see [com.wishbell.app.data.db.DefaultCategories.seed]) so a
-     * fresh install shows them in the device's language from the start.
-     * That means switching the in-app language afterwards does not, by
-     * itself, retranslate rows already written to the database. This
-     * renames the built-in categories in place (matched by [CategoryEntity.iconKey],
-     * which is stable and never shown in the UI) to the newly selected
-     * language, keyed by name so existing events' categoryId foreign keys
-     * are untouched. User-created categories are left exactly as typed.
+     * WishBell previously supported a Tamil in-app language, under which a
+     * built-in category's name (plain text in Room, matched by
+     * [CategoryEntity.iconKey]) could have been renamed to its Tamil
+     * translation. Now that the app is English-only, this restores the
+     * four built-in categories to their English names on every app start,
+     * so an install that had switched to Tamil before this update doesn't
+     * keep showing Tamil category names forever. It is keyed by name so
+     * existing events' categoryId foreign keys are untouched, and it is a
+     * plain UPDATE (not upsert/REPLACE, which would trigger the categoryId
+     * ON DELETE SET NULL foreign key and orphan events - see
+     * CategoryDao.renameCategory). Idempotent and safe to call on every
+     * launch: a category already named correctly is left untouched, and no
+     * new rows are ever inserted, so it can't create a duplicate category.
+     * User-created categories are never touched.
      */
-    suspend fun relocalizeBuiltInCategories(localizedNameByIconKey: Map<String, String>) {
+    suspend fun resetBuiltInCategoriesToEnglish(englishNameByIconKey: Map<String, String>) {
         categoryDao.getAllOnce()
             .filter { it.isBuiltIn }
             .forEach { category ->
-                val newName = localizedNameByIconKey[category.iconKey]
-                // renameCategory (a plain UPDATE) on purpose, not upsert():
-                // see the note on CategoryDao.renameCategory.
+                val newName = englishNameByIconKey[category.iconKey]
                 if (newName != null && newName != category.name) {
                     categoryDao.renameCategory(category.id, newName)
                 }

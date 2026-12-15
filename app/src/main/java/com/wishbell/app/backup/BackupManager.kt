@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.Uri
 import androidx.sqlite.db.SimpleSQLiteQuery
 import com.wishbell.app.data.db.AppDatabase
-import com.wishbell.app.data.model.AppLanguage
 import com.wishbell.app.data.model.ThemeMode
 import com.wishbell.app.data.prefs.UserPreferences
 import com.wishbell.app.photo.PhotoManager
@@ -151,7 +150,6 @@ class BackupManager(
     private suspend fun buildPrefsProperties(): String {
         val props = Properties()
         props.setProperty("theme_mode", userPreferences.themeMode.first().name)
-        props.setProperty("language", userPreferences.language.first().tag)
         val (hour, minute) = userPreferences.defaultReminderTime.first()
         props.setProperty("default_reminder_hour", hour.toString())
         props.setProperty("default_reminder_minute", minute.toString())
@@ -170,9 +168,9 @@ class BackupManager(
         props.getProperty("theme_mode")?.let { v ->
             runCatching { ThemeMode.valueOf(v) }.getOrNull()?.let { userPreferences.setThemeMode(it) }
         }
-        props.getProperty("language")?.let { tag ->
-            AppLanguage.entries.find { it.tag == tag }?.let { userPreferences.setLanguage(it) }
-        }
+        // A "language" property from an older backup (pre English-only) is
+        // deliberately left unread here: the app no longer has a language
+        // setting, so it's silently ignored rather than restored.
         val hour = props.getProperty("default_reminder_hour")?.toIntOrNull()
         val minute = props.getProperty("default_reminder_minute")?.toIntOrNull()
         if (hour != null && minute != null) userPreferences.setDefaultReminderTime(hour, minute)

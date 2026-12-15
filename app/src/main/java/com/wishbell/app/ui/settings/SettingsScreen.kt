@@ -44,7 +44,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wishbell.app.R
-import com.wishbell.app.data.model.AppLanguage
 import com.wishbell.app.data.model.ThemeMode
 import com.wishbell.app.notifications.NotificationHelper
 import com.wishbell.app.ui.common.displayName
@@ -92,7 +91,10 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
         }
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+    Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),
@@ -110,25 +112,6 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                                 onClick = { viewModel.setThemeMode(mode) },
                                 shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size)
                             ) { Text(mode.displayName()) }
-                        }
-                    }
-                    androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 4.dp))
-                    Text(stringResource(R.string.settings_language_label), style = MaterialTheme.typography.labelLarge)
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        AppLanguage.entries.forEachIndexed { index, lang ->
-                            SegmentedButton(
-                                selected = state.language == lang,
-                                onClick = { viewModel.setLanguage(lang) },
-                                shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(index, AppLanguage.entries.size)
-                            ) {
-                                Text(
-                                    // Each language's own name is shown in its
-                                    // native script regardless of the current
-                                    // UI language, so the picker stays legible
-                                    // to someone switching away from it.
-                                    if (lang == AppLanguage.ENGLISH) stringResource(R.string.settings_language_english_name) else stringResource(R.string.settings_language_tamil_name)
-                                )
-                            }
                         }
                     }
                 }

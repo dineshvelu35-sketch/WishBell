@@ -27,7 +27,7 @@ class WishBellViewModelFactory(private val container: AppContainer) : ViewModelP
                 container.eventRepository, container.photoManager, container.notificationScheduler, container.userPreferences
             ) as T
             CelebrationViewModel::class.java -> CelebrationViewModel(
-                container.eventRepository, container.photoManager, container.userPreferences
+                container.eventRepository, container.photoManager
             ) as T
             WishesViewModel::class.java -> WishesViewModel(container.eventRepository, container.userPreferences) as T
             SettingsViewModel::class.java -> SettingsViewModel(

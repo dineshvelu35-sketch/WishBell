@@ -1,15 +1,10 @@
 package com.wishbell.app.ui.settings
 
-import android.content.res.Configuration
 import android.net.Uri
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.wishbell.app.R
 import com.wishbell.app.backup.BackupManager
 import com.wishbell.app.data.db.CategoryEntity
-import com.wishbell.app.data.model.AppLanguage
 import com.wishbell.app.data.model.ThemeMode
 import com.wishbell.app.data.prefs.UserPreferences
 import com.wishbell.app.data.repo.EventRepository
@@ -23,7 +18,6 @@ import kotlinx.coroutines.launch
 
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val language: AppLanguage = AppLanguage.ENGLISH,
     val defaultReminderHour: Int = 9,
     val defaultReminderMinute: Int = 0,
     val showPhotosInNotifications: Boolean = true,
@@ -44,7 +38,6 @@ class SettingsViewModel(
 
     private data class PrefsPart(
         val themeMode: ThemeMode,
-        val language: AppLanguage,
         val reminderTime: Pair<Int, Int>,
         val showPhotosInNotifications: Boolean,
         val showPhotosOnLockScreen: Boolean
@@ -52,12 +45,11 @@ class SettingsViewModel(
 
     private val prefsPart: kotlinx.coroutines.flow.Flow<PrefsPart> = combine(
         userPreferences.themeMode,
-        userPreferences.language,
         userPreferences.defaultReminderTime,
         userPreferences.showPhotosInNotifications,
         userPreferences.showPhotosOnLockScreen
-    ) { themeMode, language, reminderTime, showInNotif, showOnLock ->
-        PrefsPart(themeMode, language, reminderTime, showInNotif, showOnLock)
+    ) { themeMode, reminderTime, showInNotif, showOnLock ->
+        PrefsPart(themeMode, reminderTime, showInNotif, showOnLock)
     }
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -68,7 +60,6 @@ class SettingsViewModel(
     ) { part, widgetShowPhoto, categories, lastBackup ->
         SettingsUiState(
             themeMode = part.themeMode,
-            language = part.language,
             defaultReminderHour = part.reminderTime.first,
             defaultReminderMinute = part.reminderTime.second,
             showPhotosInNotifications = part.showPhotosInNotifications,
@@ -81,35 +72,6 @@ class SettingsViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState())
 
     fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { userPreferences.setThemeMode(mode) }
-
-    fun setLanguage(language: AppLanguage) = viewModelScope.launch {
-        userPreferences.setLanguage(language)
-        // Applies immediately: AppCompatDelegate updates the app's resource
-        // configuration and (on API <33) recreates affected Activities with
-        // their saved instance state intact, so this does not reset
-        // navigation back to Home the way a raw Activity.recreate() call
-        // used to risk.
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.tag))
-
-        // Built-in category names are plain text already written to Room
-        // (see EventRepository.relocalizeBuiltInCategories) rather than
-        // resolved live, so a language switch wouldn't otherwise retranslate
-        // them. Resolve the four names directly against the target locale's
-        // own Resources, independent of whatever AppCompatDelegate's own
-        // propagation timing is, so this is correct even before any
-        // Activity has recreated.
-        val locale = java.util.Locale.forLanguageTag(language.tag)
-        val targetConfig = Configuration(userPreferences.appContext.resources.configuration).apply { setLocale(locale) }
-        val localizedContext = userPreferences.appContext.createConfigurationContext(targetConfig)
-        eventRepository.relocalizeBuiltInCategories(
-            mapOf(
-                "family" to localizedContext.getString(R.string.category_family),
-                "friends" to localizedContext.getString(R.string.category_friends),
-                "work" to localizedContext.getString(R.string.category_work),
-                "other" to localizedContext.getString(R.string.category_other)
-            )
-        )
-    }
 
     fun setDefaultReminderTime(hour: Int, minute: Int) = viewModelScope.launch {
         userPreferences.setDefaultReminderTime(hour, minute)

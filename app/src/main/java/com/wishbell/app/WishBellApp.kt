@@ -7,9 +7,7 @@ import com.wishbell.app.data.db.DefaultCategories
 import com.wishbell.app.notifications.NotificationHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 class WishBellApp : Application() {
 
@@ -23,21 +21,28 @@ class WishBellApp : Application() {
         container = AppContainer(this)
         NotificationHelper.ensureChannels(this)
 
-        // Apply the saved language via the supported per-app-language API
-        // before any Activity is created, so the very first frame already
-        // renders in the right locale (no flash of the wrong language).
-        // DataStore (not AppCompat's own locale storage) stays the single
-        // source of truth; this call just syncs AppCompatDelegate to it.
-        // One small synchronous read is deliberate here, same tradeoff the
-        // old attachBaseContext override made.
-        val savedLanguage = runBlocking { container.userPreferences.language.first() }
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(savedLanguage.tag))
+        // WishBell is English-only: force this unconditionally on every
+        // launch (not just once) so an install that previously switched to
+        // Tamil, under an older version of the app, is reset back to
+        // English rather than keeping whatever locale was last applied.
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en"))
 
-        // Defensive: guarantee default categories exist even if the DB
-        // onCreate callback was skipped (e.g. DB already existed from a
-        // restored backup taken before categories existed).
         appScope.launch {
+            // Defensive: guarantee default categories exist even if the DB
+            // onCreate callback was skipped (e.g. DB already existed from a
+            // restored backup taken before categories existed).
             container.eventRepository.ensureDefaultCategories { DefaultCategories.seed(applicationContext) }
+
+            // Safe to call unconditionally: a no-op once categories are
+            // already in English (see resetBuiltInCategoriesToEnglish).
+            container.eventRepository.resetBuiltInCategoriesToEnglish(
+                mapOf(
+                    "family" to applicationContext.getString(R.string.category_family),
+                    "friends" to applicationContext.getString(R.string.category_friends),
+                    "work" to applicationContext.getString(R.string.category_work),
+                    "other" to applicationContext.getString(R.string.category_other)
+                )
+            )
         }
     }
 

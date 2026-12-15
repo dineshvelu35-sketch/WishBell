@@ -136,9 +136,6 @@
     <string name="settings_title">Settings</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_theme_label">Theme</string>
-    <string name="settings_language_label">Language</string>
-    <string name="settings_language_english_name">English</string>
-    <string name="settings_language_tamil_name">தமிழ்</string>
     <string name="settings_section_reminders">Reminders &amp; Notifications</string>
     <string name="settings_exact_alarms_warning">Exact alarms aren\'t allowed for WishBell, so reminders may arrive a little late. Tap to fix in system settings.</string>
     <string name="settings_default_reminder_time">Default reminder time</string>

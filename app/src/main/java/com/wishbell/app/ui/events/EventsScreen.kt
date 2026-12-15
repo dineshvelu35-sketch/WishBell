@@ -48,6 +48,7 @@ fun EventsScreen(
     var pendingDeleteId by remember { mutableStateOf<Long?>(null) }
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         floatingActionButton = {
             FloatingActionButton(onClick = onAddEvent) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_add_event)) }
         }
@@ -59,6 +60,13 @@ fun EventsScreen(
                 placeholder = { Text(stringResource(R.string.events_search_placeholder)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
+                // Outlined fields have no fill by default, so with the
+                // Scaffold now transparent (for the celebration background)
+                // this keeps the search input itself solid and readable.
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                ),
                 modifier = Modifier.fillMaxWidth().padding(16.dp)
             )
 

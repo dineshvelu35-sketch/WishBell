@@ -29,8 +29,8 @@ data class CategoryEntity(
 )
 
 object DefaultCategories {
-    /** Seeded in the device's current locale (English/Tamil) so a fresh
-     * install never shows English category names to a Tamil-language user. */
+    /** Seeded from string resources (rather than literal text) so every
+     * built-in category name stays in one place in strings.xml. */
     fun seed(context: Context): List<CategoryEntity> = listOf(
         CategoryEntity(name = context.getString(R.string.category_family), colorHex = "#507F88", iconKey = "family", isBuiltIn = true, sortOrder = 0),
         CategoryEntity(name = context.getString(R.string.category_friends), colorHex = "#22B8D6", iconKey = "friends", isBuiltIn = true, sortOrder = 1),

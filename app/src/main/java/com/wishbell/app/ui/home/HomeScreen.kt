@@ -36,6 +36,7 @@ fun HomeScreen(
     val state by viewModel.uiState.collectAsState()
 
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         floatingActionButton = {
             FloatingActionButton(onClick = onAddEvent) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_add_event))

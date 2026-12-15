@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Needed to create a release and attach the APK to it below.
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,6 +48,19 @@ jobs:
           name: WishBell-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      # Workflow artifacts (above) expire and aren't a stable, directly
+      # linkable download, so the APK is also published as an asset on a
+      # GitHub Release - one release per build, tagged by run number.
+      - name: Publish APK as a GitHub Release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: WishBell build ${{ github.run_number }}
+          body: Automated debug build from commit ${{ github.sha }}.
+          files: app/build/outputs/apk/debug/*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # GitHub-hosted ubuntu-latest runners have /dev/kvm available at the host
   # level but it isn't group-writable by default; granting that access lets
