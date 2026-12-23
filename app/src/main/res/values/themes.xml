@@ -14,7 +14,7 @@
 
     <style name="Theme.WishBell.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/light_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_notification_bell</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.WishBell</item>
     </style>
 </resources>
